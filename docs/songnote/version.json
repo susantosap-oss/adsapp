@@ -6,6 +6,7 @@
   "jenis": "pwa",
   "url": "https://md-chordnote.vercel.app/",
   "notes": [
+    "Looping untuk ngulik: buka link YouTube, tandai bagian Intro, Verse, Interlude, dan lainnya, lalu pilih Looping. Bagian itu berulang sendiri, tanpa repot geser-geser timeline",
     "Hasil ngulik bisa ditambahkan ke bawah Catatan MD",
     "Catatan yang panjang bisa digulir",
     "Keyboard ngulik 1,5 oktaf, notepad, dan LED tempo di layar YouTube"

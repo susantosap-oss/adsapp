@@ -173,3 +173,4 @@ button.btn{font-weight:700}
 .kembali:hover{background:var(--navy2)}
 .kembali+script+.hero{padding-top:clamp(12px,1.5vw,20px)}
 @media print{.kembali{display:none}}
+.catatan{margin-top:20px;font-size:14px;color:var(--soft)}

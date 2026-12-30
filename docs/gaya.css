@@ -116,7 +116,13 @@ button.btn{font-weight:700}
 @media(min-width:640px){.kartu{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1024px){.kartu{grid-template-columns:repeat(4,1fr)}}
 .kartu article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;display:grid}
-.kartu article:hover{border-color:var(--brand)}
+.kartu article{position:relative;transition:box-shadow .15s}
+.kartu article:hover{border-color:var(--brand);box-shadow:0 6px 18px rgb(15 43 91/.12)}
+/* Seluruh kartu membuka halaman aplikasi; tombol unduh tetap di atasnya */
+.kartu h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.kartu h3 a:focus-visible{outline:0}
+.kartu h3 a:focus-visible::after{outline:3px solid var(--link);outline-offset:2px}
+.kartu .acts a{position:relative;z-index:1}
 .isi-kartu{display:flex;flex-direction:column}
 .kepala{display:flex;justify-content:space-between;align-items:start;gap:10px}
 .kepala img{width:48px;border-radius:10px}

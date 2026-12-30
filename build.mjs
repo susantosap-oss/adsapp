@@ -112,7 +112,7 @@ for (const d of daftar) {
   write(`${id}/version.json`, JSON.stringify(v, null, 2) + '\n')
   write(`${url}/index.html`, page(a.nama, a.ringkas, up, `<header class="band brand"><div class="in">${kembali}
 <div class="hero two"><div><div class="app"><img src="${up}${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
-<h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>
+<h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>${a.ringkasTambahan ? `<p>${esc(a.ringkasTambahan)}</p>` : ''}
 <div class="acts">${tombol(d)}${a.tutorial ? `<a class="btn alt" href="tutorial/">Buka tutorial</a>` : ''}</div>
 ${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>`}` : ''}</div>
 <img class="shot${a.potret ? ' potret' : ''}" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}"></div></div></header>

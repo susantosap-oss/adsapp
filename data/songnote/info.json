@@ -4,6 +4,7 @@
   "platform": "HP Android, iPhone, dan komputer lewat browser",
   "os": ["pwa"],
   "ringkas": "Setlist, catatan music director, dan chord dalam satu layar HP. Bisa dipakai tanpa internet setelah dipasang.",
+  "ringkasTambahan": "Setelah terpasang, semua data latihan dan ngulik hanya tersimpan di penyimpanan lokal HP. Tidak ada data yang tersimpan di web.",
   "ikon": "img/songnote-ikon.png",
   "gambar": "img/songnote.webp",
   "potret": true,

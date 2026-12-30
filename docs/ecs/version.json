@@ -1,12 +1,12 @@
 {
   "app": "ecs",
-  "status": "draft",
+  "status": "released",
   "version": "1.0.0",
-  "released": "",
-  "url": "",
-  "file": "",
-  "size": 0,
-  "sha256": "",
+  "released": "2026-12-30",
+  "url": "https://github.com/susantosap-oss/adsapp/releases/download/ecs-v1.0.0/EasyChurch-Suite-Setup-1.0.0.exe",
+  "file": "EasyChurch-Suite-Setup-1.0.0.exe",
+  "size": 213850069,
+  "sha256": "fdb4c8a9178111ad43b9aa3103acdf83422ea2c356da4e00345484b1112525c2",
   "notes": [
     "Pemberitahuan otomatis saat versi baru tersedia",
     "Urutan Ibadah tersimpan otomatis dan muncul lagi saat aplikasi dibuka",

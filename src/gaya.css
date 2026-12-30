@@ -94,7 +94,7 @@ details p{padding-bottom:12px;color:var(--soft)}
 .kanan{display:grid;gap:24px}
 .kotak{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px;display:grid;align-content:space-around}
 .kotak.redup{background:var(--wash)}
-.baris{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding-block:18px}
+.baris{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding-block:14px}
 .baris+.baris{border-top:1px solid #e3e2e9}
 .baris i{width:44px;height:44px;border-radius:8px;background:#e0e6f5;color:var(--brand);display:grid;place-items:center}
 .redup i{background:#fff;border:1px solid var(--line)}

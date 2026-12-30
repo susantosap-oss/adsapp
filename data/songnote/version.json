@@ -1,6 +1,13 @@
 {
   "app": "songnote",
-  "status": "draft",
+  "status": "released",
   "version": "2.12.0",
-  "notes": ["Hasil ngulik bisa ditambahkan ke bawah Catatan MD", "Catatan yang panjang bisa digulir", "Keyboard ngulik 1,5 oktaf, notepad, dan LED tempo di layar YouTube"]
+  "released": "2026-12-30",
+  "jenis": "pwa",
+  "url": "https://md-chordnote.vercel.app/",
+  "notes": [
+    "Hasil ngulik bisa ditambahkan ke bawah Catatan MD",
+    "Catatan yang panjang bisa digulir",
+    "Keyboard ngulik 1,5 oktaf, notepad, dan LED tempo di layar YouTube"
+  ]
 }

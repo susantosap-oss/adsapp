@@ -1,28 +1,26 @@
 {
   "app": "dropfile",
   "status": "released",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "released": "2026-12-30",
-  "file": "DropFile-1.2.0.apk",
-  "size": 4215956,
-  "sha256": "1d4b005409bc1922677ef554d26ef250a949adc45a301f6d0321d8a2e1aa10bf",
-  "url": "https://github.com/susantosap-oss/adsapp/releases/download/dropfile-v1.2.0/DropFile-1.2.0.apk",
-  "versionCode": 3,
+  "file": "DropFile-1.2.1.apk",
+  "size": 4225503,
+  "sha256": "66e5c045ae1eafc89b6550134ce6c1e6c2acb12943f7763adbf95f06b314f2b0",
+  "url": "https://github.com/susantosap-oss/adsapp/releases/download/dropfile-v1.2.1/DropFile-1.2.1.apk",
+  "versionCode": 4,
   "sertifikat": "aa629b1acd50592effab854d2ec071ba47a5703ac63900fe09df0c56e744106c",
   "lain": [
     {
-      "file": "DropFile-Setup-1.2.0.exe",
+      "file": "DropFile-Setup-1.2.1.exe",
       "size": 286720,
-      "sha256": "49b14a14ffa061d67068c239f3681f406fd81c114986a507a89248164fb89c9c",
-      "url": "https://github.com/susantosap-oss/adsapp/releases/download/dropfile-v1.2.0/DropFile-Setup-1.2.0.exe"
+      "sha256": "36e1ada84317f32771c552f83eb056b9304ae2918a1cc3c48c373c291c365fef",
+      "url": "https://github.com/susantosap-oss/adsapp/releases/download/dropfile-v1.2.1/DropFile-Setup-1.2.1.exe"
     }
   ],
   "notes": [
-    "Rilis pertama di adsapps.my.id",
-    "Satu PC bisa terhubung ke beberapa HP, dan Anda memilih HP tujuannya",
-    "Satu HP bisa menerima file dari beberapa HP sekaligus",
-    "Clipboard bersama bisa dinyalakan atau dimatikan untuk tiap HP",
-    "Izin satu HP bisa dicabut tanpa mengganggu HP lain",
-    "Pemberitahuan saat ada versi baru, di HP dan di PC"
+    "Panduan lengkap di aplikasi Android: cara menghubungkan, mengirim file, dan mengatasi masalah",
+    "Panduan bisa dibaca tanpa internet, dalam bahasa Indonesia dan Inggris",
+    "Chromebook: kirim dan ambil file lewat browser Chrome, tanpa memasang aplikasi",
+    "Lewat browser: kirim satu folder penuh, dan ambil beberapa file atau folder sekaligus sebagai .zip"
   ]
 }

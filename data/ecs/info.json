@@ -1,0 +1,23 @@
+{
+  "nama": "EasyChurch Suite",
+  "platform": "Windows 10 / 11, 64-bit",
+  "ringkas": "Tampilkan lirik lagu, ayat Alkitab, presentasi, dan video ke layar jemaat dari satu PC. Gratis untuk gereja.",
+  "ikon": "img/ecs.png",
+  "gambar": "img/utama.webp",
+  "tutorial": "ecs/tutorial/",
+  "fitur": [
+    ["Lagu", "Tempel lirik, slide jadi sendiri. Bisa import dari EasyWorship, OpenLP, dan ProPresenter."],
+    ["Alkitab", "KJV sudah tersedia, dan terjemahan lain bisa di-import. Ketik Yoh 3:16, ayatnya langsung ketemu."],
+    ["Presentasi", "PDF, PowerPoint, gambar, dan video masuk ke urutan ibadah yang sama."],
+    ["Beberapa layar", "Proyektor, livestream, dan monitor panggung bisa berbeda tampilan."],
+    ["Remote HP", "Operator dan pembicara tersambung lewat Wi-Fi yang sama."],
+    ["Tanpa internet", "Lagu, Alkitab, dan media tersimpan di PC gereja."]
+  ],
+  "spek": [
+    ["Windows", "10 64-bit (22H2)", "11 64-bit"],
+    ["Prosesor", "Core i3 gen 7 / Ryzen 3 2200U", "Core i5 gen 10+ / Ryzen 5 4500U+"],
+    ["RAM", "8 GB", "16 GB"],
+    ["Penyimpanan", "SSD, 10 GB kosong", "SSD, 30 GB kosong"],
+    ["Layar operator", "1366 × 768", "1920 × 1080"]
+  ]
+}

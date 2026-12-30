@@ -1,0 +1,16 @@
+{
+  "app": "ecs",
+  "status": "draft",
+  "version": "1.0.0",
+  "released": "",
+  "url": "",
+  "file": "",
+  "size": 0,
+  "sha256": "",
+  "notes": [
+    "Pemberitahuan otomatis saat versi baru tersedia",
+    "Urutan Ibadah tersimpan otomatis dan muncul lagi saat aplikasi dibuka",
+    "Paket Lagu: pindahkan lagu ke PC lain lewat flashdisk",
+    "Perbaikan kontrol Slide Show PowerPoint"
+  ]
+}

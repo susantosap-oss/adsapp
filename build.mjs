@@ -31,7 +31,7 @@ const bagian = situs.aplikasi.map((id, i) => {
 <div class="hero two"><div><div class="app"><img src="${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
 <${h}>${esc(a.nama)}</${h}><p>${esc(a.ringkas)}</p>
 <div class="acts">${rilis ? `<a class="btn" href="${esc(v.url)}">Unduh versi ${esc(v.version)}</a>` : `<span class="btn off">Versi ${esc(v.version)} sedang disiapkan</span>`}<a class="btn alt" href="${a.tutorial}index.html">Buka tutorial</a></div>
-${rilis ? `<p class="meta">${Math.round(v.size / 1048576)} MB · dirilis ${tanggal(v.released)}</p><p class="meta">SHA-256: ${v.sha256}</p>` : ''}</div>
+${rilis ? `<p class="meta">${Math.round(v.size / 1048576)} MB · dirilis ${tanggal(v.released)}</p><details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:<br><span style="overflow-wrap:anywhere">${v.sha256}</span></p></details>` : ''}</div>
 <img class="shot" src="${a.gambar}" alt="Layar operator ${esc(a.nama)}" width="1800" height="1014"></div></div></section>
 <section class="band"><div class="in"><h2>Satu aplikasi untuk seluruh ibadah</h2><div class="feat">${a.fitur.map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
 <section class="band wash"><div class="in step two"><div><h2>Yang baru di versi ${esc(v.version)}</h2><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>

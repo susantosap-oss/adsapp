@@ -11,10 +11,12 @@ const situs = json('data/situs.json')
 const tanggal = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 const daftar = situs.aplikasi.map(id => {
   const a = json(`data/${id}/info.json`), v = json(`data/${id}/version.json`), rilis = v.status === 'released'
-  if (rilis && !(v.url.startsWith('https://') && /^[0-9a-f]{64}$/.test(v.sha256))) throw new Error(`${id}: version.json belum lengkap (url / sha256)`)
+  // PWA dibuka langsung di browser: hanya punya url, tanpa file
+  const pwa = v.jenis === 'pwa'
+  if (rilis && !(v.url.startsWith('https://') && (pwa || /^[0-9a-f]{64}$/.test(v.sha256)))) throw new Error(`${id}: version.json belum lengkap (url / sha256)`)
   // Alamat halaman, mis. adsapps.my.id/easychurchsuite. Jangan diubah setelah dibagikan.
   if (!/^[a-z0-9]+$/.test(a.alamat) || ['donasi', 'kontak', 'img', 'font', ...situs.aplikasi.filter(x => x !== id)].includes(a.alamat)) throw new Error(`${id}: alamat tidak boleh "${a.alamat}"`)
-  return { id, a, v, rilis, url: a.alamat }
+  return { id, a, v, rilis, pwa, url: a.alamat }
 })
 const ikon = (d, k = 22) => `<svg width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
   unduh: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>', pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8m-4-4v4"/>', hp: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
@@ -40,17 +42,24 @@ ${body}
 `
 const untuk = f => f.endsWith('.apk') ? 'Android' : f.endsWith('.exe') ? 'Windows' : path.extname(f).slice(1).toUpperCase()
 // Satu file: "Unduh versi x". Beberapa file (mis. APK + program PC): satu tombol per file.
-const tombol = ({ v, rilis }) => !rilis ? `<span class="btn off">Versi ${esc(v.version)} sedang disiapkan</span>`
+const tombol = ({ v, rilis, pwa }) => rilis && pwa ? `<a class="btn" href="${esc(v.url)}">Buka aplikasi</a>` : !rilis ? `<span class="btn off">Versi ${esc(v.version)} sedang disiapkan</span>`
   : v.lain?.length ? [v, ...v.lain].map(f => `<a class="btn" href="${esc(f.url)}">Unduh untuk ${untuk(f.file)}</a>`).join('')
   : `<a class="btn" href="${esc(v.url)}">Unduh versi ${esc(v.version)}</a>`
 const mb = n => n < 1048576 ? `${Math.ceil(n / 1024)} KB` : `${Math.round(n / 1048576)} MB`
+const pasangPwa = `<section class="band"><div class="in"><h2>Cara memasang</h2><ol><li>Klik <b>Buka aplikasi</b>. Aplikasi langsung bisa dipakai di browser.</li><li>Supaya ada ikonnya di layar utama: di HP Android buka menu <b>⋮</b> Chrome, lalu pilih <b>Tambahkan ke layar utama</b>. Di komputer atau Chromebook, klik ikon pasang di ujung kanan kolom alamat Chrome.</li><li>Di iPhone, buka lewat Safari, ketuk <b>Bagikan</b>, lalu <b>Tambah ke Layar Utama</b>.</li></ol><p style="margin-top:14px">Versi terbaru dipakai otomatis saat aplikasi dibuka dengan internet.</p></div></section>`
 const pasangApk = `<section class="band"><div class="in"><h2>Cara memasang di HP Android</h2><ol><li>Buka halaman ini di HP, lalu ketuk tombol unduh.</li><li>Buka file yang sudah diunduh. Kalau Android meminta izin, pilih <b>Setelan</b>, lalu aktifkan <b>Izinkan dari sumber ini</b>.</li><li>Ketuk <b>Instal</b>.</li></ol><p style="margin-top:14px">Untuk update, unduh versi baru dan pasang langsung. Jangan hapus aplikasi lama, supaya datanya tetap ada.</p></div></section>`
-const meta = v => `${v.lain?.length ? `Versi ${esc(v.version)} · ${[v, ...v.lain].map(f => `${untuk(f.file)} ${mb(f.size)}`).join(' · ')}` : mb(v.size)} · dirilis ${tanggal(v.released)}`
+const meta = v => v.jenis === 'pwa' ? `Versi ${esc(v.version)} · tanpa unduhan · diperbarui ${tanggal(v.released)}` : `${v.lain?.length ? `Versi ${esc(v.version)} · ${[v, ...v.lain].map(f => `${untuk(f.file)} ${mb(f.size)}`).join(' · ')}` : mb(v.size)} · dirilis ${tanggal(v.released)}`
 
 // Beranda: semua aplikasi
-const semua = d => [d.v, ...(d.v.lain ?? [])]
-const jenis = d => d.rilis ? [...new Set(semua(d).map(f => untuk(f.file)))] : [/windows/i.test(d.a.platform) && 'Windows', /android/i.test(d.a.platform) && 'Android'].filter(Boolean)
-const tanda = d => [...jenis(d).map(j => j.toLowerCase()), ...(d.rilis && semua(d).every(f => f.size < 10 * 1048576) ? ['ringan'] : [])]
+const semua = d => d.pwa ? [] : [d.v, ...(d.v.lain ?? [])]
+const OS = { windows: 'Windows', android: 'Android', chromeos: 'ChromeOS', pwa: 'PWA' }
+// Kategori: isian "os" di info.json, kalau kosong ditebak dari filenya. ChromeOS hanya ditulis kalau sudah dicoba di Chromebook.
+const jenis = d => {
+  const os = d.a.os ?? (d.pwa ? ['pwa'] : d.rilis ? [...new Set(semua(d).map(f => untuk(f.file).toLowerCase()))] : Object.keys(OS).filter(k => d.a.platform.toLowerCase().includes(k)))
+  for (const k of os) if (!OS[k]) throw new Error(`${d.id}: os "${k}" tidak dikenal (${Object.keys(OS).join(', ')})`)
+  return os
+}
+const tanda = d => [...jenis(d), ...(d.rilis && !d.pwa && semua(d).every(f => f.size < 10 * 1048576) ? ['ringan'] : [])]
 const jumlah = t => daftar.filter(d => tanda(d).includes(t)).length
 const isiKotak = (t, teks) => jumlah(t) ? `${jumlah(t)} aplikasi · ${teks}` : 'Segera hadir'
 const siap = daftar.filter(d => d.rilis).length
@@ -60,9 +69,9 @@ write('index.html', page('Aplikasi gratis ADS untuk PC, Laptop & Android', 'Apli
 <div class="baris"><i>${ikon('hp')}</i><div><h2>Aplikasi Android</h2><p>${isiKotak('android', 'APK untuk HP')}</p></div><button class="btn biru kecil" data-ke="android" aria-label="Cek aplikasi Android">Cek</button></div></section>
 <section class="kotak redup"><div class="baris"><i>${ikon('cepat')}</i><div><h2>Aplikasi mini &lt; 10 MB</h2><p>${isiKotak('ringan', 'tetap ngebut di perangkatmu')}</p></div><button class="bulat" data-ke="ringan" aria-label="Lihat aplikasi mini">${ikon('panah', 20)}</button></div></section></div></div>
 <section id="daftar"><div class="judul"><div><h2>Daftar Aplikasi ADS</h2><p>Tinggal klik tombol unduh, file langsung tersimpan di perangkatmu.</p></div>
-<div class="chips" role="group" aria-label="Saring aplikasi">${[['all', 'Semua'], ['windows', 'Windows'], ['android', 'Android'], ['ringan', 'Ringan &lt;10MB']].map(([t, n], i) => `<button data-saring="${t}" aria-pressed="${!i}">${n}</button>`).join('')}</div></div>
-<div class="kartu${daftar.length < 3 ? ' lebar' : ''}">${daftar.map(d => `<article id="${d.url}" data-tanda="${tanda(d).join(' ')}"><div class="isi-kartu"><div class="kepala"><img src="${d.a.ikon}" alt="" width="48" height="48"><span class="label">${jenis(d).join(' / ')}</span></div><h3><a href="${d.url}/">${esc(d.a.nama)}</a></h3><p class="versi">${d.rilis ? `v${esc(d.v.version)} · ${semua(d).map(f => mb(f.size)).join(' / ')}` : 'Sedang disiapkan'}</p><p>${esc(d.a.ringkas)}</p>
-<div class="acts">${d.rilis ? semua(d).map(f => `<a class="btn muda" href="${esc(f.url)}" data-unduh="${esc(d.a.nama)}">${ikon('unduh', 18)}${d.v.lain?.length ? `Unduh ${untuk(f.file)}` : 'Unduh Sekarang'}</a>`).join('') : ''}<a class="lihat" href="${d.url}/">Lihat detail</a></div></div>${daftar.length < 3 ? `<a class="layar" href="${d.url}/" tabindex="-1" aria-hidden="true"><img${d.a.potret ? ' class="potret"' : ''} src="${d.a.gambar}" alt=""></a>` : ''}</article>`).join('')}</div>
+<div class="chips" role="group" aria-label="Saring aplikasi">${[['all', 'Semua'], ['windows', 'Windows'], ['android', 'Android'], ['chromeos', 'ChromeOS'], ['pwa', 'PWA'], ['ringan', 'Ringan &lt;10MB']].map(([t, n], i) => `<button data-saring="${t}" aria-pressed="${!i}">${n}</button>`).join('')}</div></div>
+<div class="kartu${daftar.length < 3 ? ' lebar' : ''}">${daftar.map(d => `<article id="${d.url}" data-tanda="${tanda(d).join(' ')}"><div class="isi-kartu"><div class="kepala"><img src="${d.a.ikon}" alt="" width="48" height="48"><span class="label">${jenis(d).map(k => OS[k]).join(' / ')}</span></div><h3><a href="${d.url}/">${esc(d.a.nama)}</a></h3><p class="versi">${d.rilis ? `v${esc(d.v.version)} · ${d.pwa ? 'tanpa unduhan' : semua(d).map(f => mb(f.size)).join(' / ')}` : 'Sedang disiapkan'}</p><p>${esc(d.a.ringkas)}</p>
+<div class="acts">${d.rilis && d.pwa ? `<a class="btn muda" href="${esc(d.v.url)}">${ikon('panah', 18)}Buka Aplikasi</a>` : d.rilis ? semua(d).map(f => `<a class="btn muda" href="${esc(f.url)}" data-unduh="${esc(d.a.nama)}">${ikon('unduh', 18)}${d.v.lain?.length ? `Unduh ${untuk(f.file)}` : 'Unduh Sekarang'}</a>`).join('') : ''}<a class="lihat" href="${d.url}/">Lihat detail</a></div></div>${daftar.length < 3 ? `<a class="layar" href="${d.url}/" tabindex="-1" aria-hidden="true"><img${d.a.potret ? ' class="potret"' : ''} src="${d.a.gambar}" alt=""></a>` : ''}</article>`).join('')}</div>
 <p class="kosong" id="kosong" role="status" hidden>Belum ada aplikasi di kategori ini. Segera hadir.</p></section>
 <section class="janji">${[['aman', 'Teruji & Aman', 'Setiap aplikasi diuji dulu sebelum dirilis. Sidik jari filenya bisa Anda cocokkan sendiri.'], ['asli', 'File Asli Pembuatnya', 'Installer langsung dari ADS dev, tanpa tambahan program lain.'], ['unduh', 'Langsung Unduh', 'Bebas dari pop-up, iklan jebakan, atau antrean tunggu yang bikin kesal.']].map(([k, t, p]) => `<div>${ikon(k, 26)}<div><h3>${esc(t)}</h3><p>${p}</p></div></div>`).join('')}</section></main>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -82,11 +91,11 @@ for (const d of daftar) {
 <div class="hero two"><div><div class="app"><img src="${up}${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
 <h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>
 <div class="acts">${tombol(d)}${a.tutorial ? `<a class="btn alt" href="tutorial/">Buka tutorial</a>` : ''}</div>
-${rilis ? `<p class="meta">${meta(v)}</p><details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>` : ''}</div>
+${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>`}` : ''}</div>
 <img class="shot${a.potret ? ' potret' : ''}" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}"></div></div></header>
 <main><section class="band"><div class="in"><h2>${esc(a.judulFitur)}</h2><div class="feat">${a.fitur.map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
 <section class="band wash"><div class="in step two"><div><h2>Yang baru di versi ${esc(v.version)}</h2><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
-<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { alamat: `${url}/`, gambar: a.ikon }))
+<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${d.pwa && rilis ? pasangPwa : rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { alamat: `${url}/`, gambar: a.ikon }))
   if (id !== url) write(`${id}/index.html`, pindah(`../${url}/`))
   if (a.tutorial) {
     write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial), { alamat: `${url}/tutorial/`, gambar: a.ikon }))

@@ -1,6 +1,7 @@
 // Satu pola rilis untuk semua aplikasi (APK dan EXE).
 //   node terbit.mjs <id> <x.y.z> <file utama> [file lain...]            → hanya memeriksa, tidak mengubah apa pun
 //   node terbit.mjs <id> <x.y.z> <file utama> [file lain...] --terbit   → upload ke GitHub Releases lalu tayangkan di situs
+//   node terbit.mjs <id> <x.y.z> https://alamat-pwa [--terbit]             → aplikasi web (PWA), tanpa file
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -10,6 +11,7 @@ const REPO = 'susantosap-oss/adsapp', root = import.meta.dirname
 const args = process.argv.slice(2), jadi = args.includes('--terbit'), [id, versi, ...berkas] = args.filter(a => a !== '--terbit')
 if (!/^[a-z0-9]+$/.test(id ?? '') || !/^\d+\.\d+\.\d+$/.test(versi ?? '') || !berkas.length) { console.error('Pakai: node terbit.mjs <id> <x.y.z> <file utama> [file lain...] [--terbit]'); process.exit(1) }
 
+const pwa = berkas.length === 1 && berkas[0].startsWith('https://') ? new URL(berkas[0]).href : null
 const salah = [], ingat = []
 const cek = (ok, pesan) => { if (!ok) salah.push(pesan); return ok }
 const json = p => { try { return JSON.parse(fs.readFileSync(path.join(root, p), 'utf8')) } catch (e) { salah.push(`${p}: ${e.message}`); return null } }
@@ -38,7 +40,13 @@ const sdk = process.env.ANDROID_HOME ?? path.join(os.homedir(), 'AppData/Local/A
 const alat = n => { const d = path.join(sdk, 'build-tools'); const t = fs.existsSync(d) ? fs.readdirSync(d).sort((a, b) => parseInt(a) - parseInt(b)).at(-1) : null; return t ? path.join(d, t, n) : null }
 const RILIS = `https://github.com/${REPO}/releases/download/${id}-v${versi}/`
 let versionCode, sertifikat
-const files = berkas.map(f => {
+if (pwa) try {
+  const res = await fetch(pwa, { signal: AbortSignal.timeout(15000) }), html = await res.text()
+  cek(res.ok, `${pwa} menjawab HTTP ${res.status}`)
+  const m = html.match(/<link[^>]+rel=["']?manifest["']?[^>]*>/i)?.[0].match(/href=["']?([^"'\s>]+)/i)?.[1]
+  if (cek(m, `${pwa} tidak punya web manifest, jadi tidak bisa dipasang sebagai PWA`)) cek((await fetch(new URL(m, res.url), { signal: AbortSignal.timeout(15000) })).ok, 'File manifest PWA tidak bisa dibuka')
+} catch (e) { salah.push(`${pwa} tidak bisa dibuka (${e.message})`) }
+const files = pwa ? [] : berkas.map(f => {
   const file = path.basename(f)
   if (!cek(fs.existsSync(f), `File tidak ada: ${f}`)) return null
   cek(/^[\w][\w.-]*\.(apk|exe)$/.test(file), `Nama file "${file}": hanya huruf, angka, titik, - dan _, berakhiran .apk atau .exe`)
@@ -70,28 +78,31 @@ const files = berkas.map(f => {
 // ── GitHub ──
 try { cek(run(GH, ['api', 'user', '-q', '.login']) === 'susantosap-oss', 'gh masuk dengan akun lain') } catch { salah.push('gh belum login: gh auth login') }
 try { run('git', ['fetch', '-q']); cek(run('git', ['rev-list', '--count', 'HEAD..origin/main']) === '0', 'Folder situs tertinggal dari GitHub: git pull dulu') } catch { salah.push('Tidak bisa menghubungi GitHub') }
-let adaRilis = false; try { run(GH, ['release', 'view', `${id}-v${versi}`, '-R', REPO]); adaRilis = true } catch { /* belum ada: benar */ }
+let adaRilis = false; if (!pwa) try { run(GH, ['release', 'view', `${id}-v${versi}`, '-R', REPO]); adaRilis = true } catch { /* belum ada: benar */ }
 cek(!adaRilis, `Release ${id}-v${versi} sudah ada. Naikkan versinya, jangan menimpa.`)
 
 for (const i of new Set(ingat)) console.log('! ' + i)
 if (salah.length) { console.error('\n✖ ' + salah.join('\n✖ ') + '\n\nBELUM bisa terbit.'); process.exit(1) }
+if (pwa) console.log(`✔ PWA ${pwa}`)
 for (const f of files) console.log(`✔ ${f.file}  ${(f.size / 1048576).toFixed(1)} MB  ${f.sha256}`)
 console.log(`✔ Halaman: ${situs.alamat}/${info.alamat}`)
 if (!jadi) { console.log('\nSemua pemeriksaan lolos. Belum ada yang diunggah. Terbitkan dengan --terbit setelah pemilik setuju.'); process.exit(0) }
 
 // ── Terbit: file dulu, baru halaman, supaya tombol unduh tidak pernah menunjuk file yang belum ada ──
+if (!pwa) {
 run(GH, ['release', 'create', `${id}-v${versi}`, ...files.map(f => f.dari), '-R', REPO, '--title', `${info.nama} ${versi}`, '--notes', v.notes.map(n => `- ${n}`).join('\n') + `\n\n${situs.alamat}/${info.alamat}`])
 const aset = JSON.parse(run(GH, ['release', 'view', `${id}-v${versi}`, '-R', REPO, '--json', 'assets'])).assets
 for (const f of files) if (aset.find(a => a.name === f.file)?.digest !== `sha256:${f.sha256}`) { console.error(`✖ ${f.file} di GitHub tidak sama dengan file di laptop. Halaman TIDAK diubah.`); process.exit(1) }
+}
 const d = new Date(), z = n => String(n).padStart(2, '0'), [utama, ...lain] = files.map(({ dari, ...f }) => f)
-const baru = { app: id, status: 'released', version: versi, released: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, ...utama, ...(versionCode && { versionCode, sertifikat }), ...(lain.length && { lain }), notes: v.notes }
+const baru = { app: id, status: 'released', version: versi, released: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, ...(pwa ? { jenis: 'pwa', url: pwa } : utama), ...(versionCode && { versionCode, sertifikat }), ...(lain.length && { lain }), notes: v.notes }
 fs.writeFileSync(path.join(root, 'data', id, 'version.json'), JSON.stringify(baru, null, 2) + '\n')
 await import('./build.mjs')
 run('git', ['add', `data/${id}`, 'data/situs.json', 'docs', ...(info.tutorial ? [info.tutorial] : [])])
 run('git', ['commit', '-m', `${info.nama} ${versi} dirilis`]); run('git', ['push', '-q'])
 process.stdout.write('Menunggu situs')
 for (let i = 0; i < 30; i++) {
-  try { const r = await (await fetch(`${situs.alamat}/${id}/version.json?${Date.now()}`)).json(); if (r.version === versi && r.sha256 === utama.sha256) { console.log(`\n✔ Tayang: ${situs.alamat}/${info.alamat}`); process.exit(0) } } catch { /* belum */ }
+  try { const r = await (await fetch(`${situs.alamat}/${id}/version.json?${Date.now()}`)).json(); if (r.version === versi && r.sha256 === utama?.sha256) { console.log(`\n✔ Tayang: ${situs.alamat}/${info.alamat}`); process.exit(0) } } catch { /* belum */ }
   process.stdout.write('.'); await new Promise(r => setTimeout(r, 6000))
 }
 console.log('\n! File sudah terbit, tetapi halaman belum berubah. Periksa lagi beberapa menit lagi.')

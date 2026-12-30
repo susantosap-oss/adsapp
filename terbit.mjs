@@ -25,6 +25,7 @@ if (!info || !v || !situs) { console.error('✖ ' + salah.join('\n✖ ') + '\nSa
 for (const k of ['nama', 'alamat', 'platform', 'ringkas', 'ikon', 'gambar', 'judulFitur', 'fitur', 'spek']) cek(info[k]?.length, `info.json: "${k}" belum diisi`)
 for (const k of ['ikon', 'gambar']) if (info[k]) cek(fs.existsSync(path.join(root, 'docs', info[k])), `Gambar tidak ada: docs/${info[k]}`)
 if (info.tutorial) cek(fs.existsSync(path.join(root, info.tutorial)), `Tutorial tidak ada: ${info.tutorial}`)
+cek(info.trakteer?.startsWith('https://trakteer.id/'), 'info.json: "trakteer" belum diisi (link reward aplikasi ini)')
 cek(v.app === id, `version.json: "app" harus "${id}"`)
 cek(situs.aplikasi.includes(id), `Tambahkan "${id}" ke "aplikasi" di data/situs.json`)
 cek(!/Nama Aplikasi|Nama fitur|com\.contoh/.test(JSON.stringify(info)), 'info.json masih berisi teks contoh')

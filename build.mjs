@@ -105,9 +105,12 @@ ${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><
 
 write('gaya.css', read('src/gaya.css'))
 write('.nojekyll', '')
-write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk pengembangan aplikasi gratis.', '../', `<main class="band brand"><div class="in">
-<div class="hero"><div><h1>Dukung pengembangan aplikasi</h1><p>Semua aplikasi di sini gratis. Donasi bersifat sukarela, dan semua fitur tetap terbuka tanpa donasi.</p>
-<div class="acts"><a class="btn" href="${esc(situs.trakteer)}">Donasi lewat Trakteer</a></div><p class="meta">Pilihan pembayaran yang tersedia tampil di halaman Trakteer.</p></div></div></div></main>`, { alamat: 'donasi/' }))
+write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk aplikasi gratis dari ADS dev.', '../', `<header class="band brand"><div class="in"><div class="hero"><div><h1>Dukung pengembangan aplikasi</h1><p>Semua aplikasi di sini gratis. Donasi bersifat sukarela, dan semua fitur tetap terbuka tanpa donasi.</p></div></div></div></header>
+<main class="band"><div class="in"><h2>Pilih aplikasi yang ingin Anda dukung</h2><p class="ket-info">Tombol donasi membuka halaman Trakteer aplikasi itu. Pilihan pembayaran yang tersedia tampil di sana.</p>
+<ul class="donasi">${daftar.filter(d => d.a.trakteer).map(d => {
+  if (!d.a.trakteer.startsWith('https://trakteer.id/')) throw new Error(`${d.id}: link trakteer tidak dikenal`)
+  return `<li id="${d.url}"><img src="../${d.a.ikon}" alt="" width="48" height="48"><div><b>${esc(d.a.nama)}</b><span>${jenis(d).map(k => OS[k]).join(' / ')}</span></div><a class="btn biru" href="${esc(d.a.trakteer)}" aria-label="Donasi untuk ${esc(d.a.nama)} lewat Trakteer">Donasi</a></li>`
+}).join('')}</ul></div></main>`, { alamat: 'donasi/' }))
 const surat = (subjek, isi) => `mailto:${situs.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(isi)}`
 write('kontak/index.html', page('Kontak adsapp', 'Hubungi adsapp untuk bantuan, database lagu, atau pertanyaan tentang Alkitab TB.', '../', `<header class="band brand"><div class="in">
 <div class="hero"><div><h1>Hubungi adsapp</h1><p>Tulis nama Anda, nama aplikasinya, dan apa yang Anda butuhkan.</p>

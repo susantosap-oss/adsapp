@@ -19,10 +19,14 @@ const daftar = situs.aplikasi.map(id => {
   return { id, a, v, rilis, pwa, url: a.alamat }
 })
 const ikon = (d, k = 22) => `<svg width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
+  kiri: '<path d="M19 12H5m6-6-6 6 6 6"/>',
   laptop: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19.5h19"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/>',
   unduh: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>', pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8m-4-4v4"/>', hp: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
   cepat: '<path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.2"/>', panah: '<path d="M5 12h14m-6-6 6 6-6 6"/>', aman: '<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>', asli: '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4"/><path d="m9 14 2 2 4-4"/>',
 }[d]}</svg>`
+// Tombol Kembali: mundur di riwayat kalau memang datang dari halaman induknya (posisi dan saringan tetap), selain itu buka induknya
+const kembali = `<a class="kembali" href="../">${ikon('kiri', 20)}Kembali</a>
+<script>document.querySelector('.kembali').onclick = e => { if (!location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey && document.referrer.split(/[?#]/)[0] === e.currentTarget.href) { e.preventDefault(); history.back() } }</script>`
 const nav = (up, di) => `<header class="top"><nav aria-label="Navigasi"><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="40" height="40">adsapps.my.id</a><div class="menu">${[['', 'Beranda'], ['donasi/', 'Dukung'], ['kontak/', 'Kontak']].map(([p, t]) => `<a href="${up + p || './'}"${p === di ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div><a class="btn biru" href="${up || './'}#daftar">${ikon('unduh', 18)}Daftar Aplikasi</a></nav></header>
 `
 // Alamat lama tetap hidup. <id>/version.json dibaca aplikasi yang sudah terpasang: jangan dipindah.
@@ -78,8 +82,12 @@ write('index.html', page('Aplikasi gratis ADS untuk PC, Laptop & Android', 'Apli
 <script>{
 const chips = document.querySelectorAll('[data-saring]'), kartu = document.querySelectorAll('[data-tanda]'), toast = document.getElementById('toast'); let t
 const saring = s => { let n = 0; chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.saring === s)); kartu.forEach(k => { k.hidden = s !== 'all' && !k.dataset.tanda.split(' ').includes(s); n += !k.hidden }); document.getElementById('kosong').hidden = n > 0 }
-chips.forEach(c => c.onclick = () => saring(c.dataset.saring))
-document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { saring(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
+// Saringan ikut riwayat, supaya tombol back HP membatalkan saringan dulu dan kembali ke saringan yang sama dari halaman aplikasi
+const pilih = s => { const kini = history.state?.saring ?? 'all'; if (s !== kini) history[kini === 'all' ? 'pushState' : 'replaceState']({ saring: s }, ''); saring(s) }
+addEventListener('popstate', () => saring(history.state?.saring ?? 'all'))
+saring(history.state?.saring ?? 'all')
+chips.forEach(c => c.onclick = () => pilih(c.dataset.saring))
+document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { pilih(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
 document.querySelectorAll('[data-unduh]').forEach(a => a.addEventListener('click', () => { toast.textContent = 'Memulai unduhan ' + a.dataset.unduh + '…'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => toast.hidden = true, 3500) }))
 }</script>`))
 
@@ -87,7 +95,7 @@ document.querySelectorAll('[data-unduh]').forEach(a => a.addEventListener('click
 for (const d of daftar) {
   const { id, a, v, rilis, url } = d, up = '../'
   write(`${id}/version.json`, JSON.stringify(v, null, 2) + '\n')
-  write(`${url}/index.html`, page(a.nama, a.ringkas, up, `<header class="band brand"><div class="in">
+  write(`${url}/index.html`, page(a.nama, a.ringkas, up, `<header class="band brand"><div class="in">${kembali}
 <div class="hero two"><div><div class="app"><img src="${up}${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
 <h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>
 <div class="acts">${tombol(d)}${a.tutorial ? `<a class="btn alt" href="tutorial/">Buka tutorial</a>` : ''}</div>
@@ -98,7 +106,7 @@ ${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><
 <div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${d.pwa && rilis ? pasangPwa : rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { alamat: `${url}/`, gambar: a.ikon }))
   if (id !== url) write(`${id}/index.html`, pindah(`../${url}/`))
   if (a.tutorial) {
-    write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial), { alamat: `${url}/tutorial/`, gambar: a.ikon }))
+    write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial).replace('<div class="in">', m => m + kembali), { alamat: `${url}/tutorial/`, gambar: a.ikon }))
     if (id !== url) write(`${id}/tutorial/index.html`, pindah(`../../${url}/tutorial/`))
   }
 }

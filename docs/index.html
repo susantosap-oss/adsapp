@@ -21,8 +21,12 @@
 <script>{
 const chips = document.querySelectorAll('[data-saring]'), kartu = document.querySelectorAll('[data-tanda]'), toast = document.getElementById('toast'); let t
 const saring = s => { let n = 0; chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.saring === s)); kartu.forEach(k => { k.hidden = s !== 'all' && !k.dataset.tanda.split(' ').includes(s); n += !k.hidden }); document.getElementById('kosong').hidden = n > 0 }
-chips.forEach(c => c.onclick = () => saring(c.dataset.saring))
-document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { saring(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
+// Saringan ikut riwayat, supaya tombol back HP membatalkan saringan dulu dan kembali ke saringan yang sama dari halaman aplikasi
+const pilih = s => { const kini = history.state?.saring ?? 'all'; if (s !== kini) history[kini === 'all' ? 'pushState' : 'replaceState']({ saring: s }, ''); saring(s) }
+addEventListener('popstate', () => saring(history.state?.saring ?? 'all'))
+saring(history.state?.saring ?? 'all')
+chips.forEach(c => c.onclick = () => pilih(c.dataset.saring))
+document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { pilih(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
 document.querySelectorAll('[data-unduh]').forEach(a => a.addEventListener('click', () => { toast.textContent = 'Memulai unduhan ' + a.dataset.unduh + '…'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => toast.hidden = true, 3500) }))
 }</script>
 <footer class="kaki"><div class="in"><p>© 2026 adsapps.my.id - tempat unduh aplikasi gratis dari ADS dev yang aman dan nyaman.</p><a href="#atas">Naik ke atas</a></div></footer>

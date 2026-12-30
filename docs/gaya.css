@@ -169,3 +169,7 @@ button.btn{font-weight:700}
 .donasi b,.donasi span{display:block}
 .donasi span{font-size:14px;color:var(--soft)}
 .hero .app img{border-radius:14px}
+.kembali{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:14px 0 0 -10px;padding:6px 16px 6px 10px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none}
+.kembali:hover{background:var(--navy2)}
+.kembali+script+.hero{padding-top:clamp(12px,1.5vw,20px)}
+@media print{.kembali{display:none}}

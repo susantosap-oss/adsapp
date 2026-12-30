@@ -1,10 +1,24 @@
 // Membuat isi folder docs/ dari data/ dan src/.  Jalankan: node build.mjs
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import path from 'node:path'
 const root = import.meta.dirname
 const read = p => fs.readFileSync(path.join(root, p), 'utf8')
 const json = p => JSON.parse(read(p))
-const write = (p, s) => { const f = path.join(root, 'docs', p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s) }
+const tulis = (p, s) => { const f = path.join(root, 'docs', p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s) }
+// Pengaman tiap halaman (CSP): browser hanya menjalankan skrip yang sidik jarinya tercatat di sini, dan gambar/font/gaya hanya dari situs ini.
+// Skrip iklan atau skrip sisipan lain ditolak. BINGKAI: halaman tidak mau tampil di dalam situs orang lain.
+const BINGKAI = `<script>if(self!==top){document.documentElement.hidden=true;try{top.location=self.location.href}catch(e){}}</script>`
+const write = (f, isi) => {
+  if (f.endsWith('.html')) {
+    isi = isi.replaceAll('\r\n', '\n').replace('<meta charset="utf-8">', m => m + BINGKAI)
+    if (/<script[^>]+src=|\son[a-z]+="/i.test(isi)) throw new Error(`${f}: skrip luar atau onclick="" akan ditolak browser, tulis skripnya di dalam halaman`)
+    const sidik = [...isi.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s => `'sha256-${crypto.createHash('sha256').update(s[1]).digest('base64')}'`)
+    const csp = `default-src 'none'; script-src ${[...new Set(sidik)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`
+    isi = isi.replace('<meta charset="utf-8">', m => `${m}<meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="strict-origin-when-cross-origin">`)
+  }
+  tulis(f, isi)
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const situs = json('data/situs.json')
 

@@ -16,25 +16,26 @@ const daftar = situs.aplikasi.map(id => {
   if (!/^[a-z0-9]+$/.test(a.alamat) || ['donasi', 'kontak', 'img', 'font', ...situs.aplikasi.filter(x => x !== id)].includes(a.alamat)) throw new Error(`${id}: alamat tidak boleh "${a.alamat}"`)
   return { id, a, v, rilis, url: a.alamat }
 })
-const nav = up => `<div class="top"><nav><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="48" height="48">${esc(situs.nama)}</a><a href="${up || './'}">Beranda</a><a class="ke-rak" href="#daftar">Daftar aplikasi</a><a href="${up}donasi/">Dukung</a><a href="${up}kontak/">Kontak</a></nav></div>`
-// Panel kanan: semua aplikasi (di HP tampil di bawah isi halaman)
-const rak = (up, kini) => `<aside class="rak" id="daftar" aria-label="Daftar aplikasi"><div><h2>Daftar aplikasi</h2><ul>${daftar.map(({ id, a, v, rilis, url }) => `<li><a href="${up}${url}/"${id === kini ? ' aria-current="true"' : ''}><img src="${up}${a.ikon}" alt="" width="48" height="48"><span><b>${esc(a.nama)}</b><small>${esc(a.platform.split(',')[0])}<br>${rilis ? `Versi ${esc(v.version)}` : 'Sedang disiapkan'}</small></span></a></li>`).join('')}</ul></div></aside>`
+const ikon = (d, k = 22) => `<svg width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
+  unduh: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>', pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8m-4-4v4"/>', hp: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  cepat: '<path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.2"/>', panah: '<path d="M5 12h14m-6-6 6 6-6 6"/>', aman: '<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>', asli: '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4"/><path d="m9 14 2 2 4-4"/>',
+}[d]}</svg>`
+const nav = (up, di) => `<header class="top"><nav aria-label="Navigasi"><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="40" height="40">adsapps.my.id</a><div class="menu">${[['', 'Beranda'], ['donasi/', 'Dukung'], ['kontak/', 'Kontak']].map(([p, t]) => `<a href="${up + p || './'}"${p === di ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div><a class="btn biru" href="${up || './'}#daftar">${ikon('unduh', 18)}Daftar Aplikasi</a></nav></header>
+`
 // Alamat lama tetap hidup. <id>/version.json dibaca aplikasi yang sudah terpasang: jangan dipindah.
 const pindah = ke => `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>Halaman pindah</title><meta name="robots" content="noindex"><script>location.replace('${ke}' + location.hash)</script><meta http-equiv="refresh" content="0;url=${ke}"></head><body><a href="${ke}">Buka halaman baru</a></body></html>
 `
-const page = (title, desc, up, body, { kini, alamat = '', gambar = 'img/adsapp.png' } = {}) => `<!DOCTYPE html>
+const page = (title, desc, up, body, { alamat = '', gambar = 'img/adsapp.png' } = {}) => `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#0b1f3f">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#0f2b5b">
 <link rel="canonical" href="${situs.alamat}/${alamat}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(situs.nama)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${situs.alamat}/${alamat}"><meta property="og:image" content="${situs.alamat}/${gambar}">
 <link rel="icon" href="${up}img/adsapp.webp"><link rel="preload" href="${up}font/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${up}gaya.css"></head><body>
-${nav(up)}
-<div class="lay"><div class="isi">
+<link rel="stylesheet" href="${up}gaya.css"></head><body id="atas">
+${nav(up, alamat)}<div class="isi">
 ${body}
-<footer class="band"><div class="in">${esc(situs.nama)} · Semua aplikasi gratis · <a href="${up}donasi/">Dukung dengan donasi</a></div></footer>
+<footer class="kaki"><div class="in"><p>© ${new Date().getFullYear()} adsapps.my.id - tempat unduh aplikasi gratis dari ADS dev yang aman dan nyaman.</p><a href="#atas">Naik ke atas</a></div></footer>
 </div>
-${rak(up, kini)}</div>
 </body></html>
 `
 const untuk = f => f.endsWith('.apk') ? 'Android' : f.endsWith('.exe') ? 'Windows' : path.extname(f).slice(1).toUpperCase()
@@ -47,9 +48,31 @@ const pasangApk = `<section class="band"><div class="in"><h2>Cara memasang di HP
 const meta = v => `${v.lain?.length ? `Versi ${esc(v.version)} · ${[v, ...v.lain].map(f => `${untuk(f.file)} ${mb(f.size)}`).join(' · ')}` : mb(v.size)} · dirilis ${tanggal(v.released)}`
 
 // Beranda: semua aplikasi
-write('index.html', page(`Aplikasi gratis dari ${situs.nama}`, 'Unduh aplikasi gratis, versi terbaru dan tutorialnya.', '', `<header class="band brand"><div class="in"><div class="hero"><div><h1>Aplikasi gratis dari ${esc(situs.nama)}</h1><p>Pilih aplikasi, unduh, dan langsung pakai. Tutorial dan versi terbarunya ada di sini.</p></div></div></div></header>
-<main class="band"><div class="in">${daftar.map(d => `<section class="kartu" id="${d.url}"><div><div class="app"><img src="${d.a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(d.a.platform)}</span></div><h2>${esc(d.a.nama)}</h2><p>${esc(d.a.ringkas)}</p><div class="acts">${tombol(d)}<a class="btn alt" href="${d.url}/">Lihat detail</a></div>${d.rilis ? `<p class="meta">${meta(d.v)}</p>` : ''}</div>
-<a href="${d.url}/"><img class="shot${d.a.potret ? ' potret' : ''}" src="${d.a.gambar}" alt="Tampilan ${esc(d.a.nama)}"></a></section>`).join('\n')}</div></main>`))
+const semua = d => [d.v, ...(d.v.lain ?? [])]
+const jenis = d => d.rilis ? [...new Set(semua(d).map(f => untuk(f.file)))] : [/windows/i.test(d.a.platform) && 'Windows', /android/i.test(d.a.platform) && 'Android'].filter(Boolean)
+const tanda = d => [...jenis(d).map(j => j.toLowerCase()), ...(d.rilis && semua(d).every(f => f.size < 10 * 1048576) ? ['ringan'] : [])]
+const jumlah = t => daftar.filter(d => tanda(d).includes(t)).length
+const isiKotak = (t, teks) => jumlah(t) ? `${jumlah(t)} aplikasi · ${teks}` : 'Segera hadir'
+const siap = daftar.filter(d => d.rilis).length
+write('index.html', page('Aplikasi gratis ADS untuk PC, Laptop & Android', 'Aplikasi ringan dari ADS yang mudah dipakai dan langsung bisa diunduh.', '', `<main class="rumah"><div class="bento">
+<section class="utama"><div><span class="pil">Gratis Selamanya · Bebas Iklan Mengganggu</span><h1>Aplikasi gratis ADS, aman dan ringan untuk PC, Laptop, Android.</h1><p>Aplikasi-aplikasi ringan yang mudah dipakai dan langsung bisa diunduh.</p></div><div class="acts"><a class="btn" href="#daftar">Daftar Aplikasi</a><span>${siap} aplikasi siap pakai</span></div></section>
+<div class="kanan"><section class="kotak"><div class="baris"><i>${ikon('pc')}</i><div><h2>Aplikasi Windows 10/11</h2><p>${isiKotak('windows', 'untuk PC & Laptop')}</p></div><button class="btn biru kecil" data-ke="windows" aria-label="Cek aplikasi Windows">Cek</button></div>
+<div class="baris"><i>${ikon('hp')}</i><div><h2>Aplikasi Android</h2><p>${isiKotak('android', 'APK untuk HP')}</p></div><button class="btn biru kecil" data-ke="android" aria-label="Cek aplikasi Android">Cek</button></div></section>
+<section class="kotak redup"><div class="baris"><i>${ikon('cepat')}</i><div><h2>Aplikasi mini &lt; 10 MB</h2><p>${isiKotak('ringan', 'tetap ngebut di perangkatmu')}</p></div><button class="bulat" data-ke="ringan" aria-label="Lihat aplikasi mini">${ikon('panah', 20)}</button></div></section></div></div>
+<section id="daftar"><div class="judul"><div><h2>Daftar Aplikasi ADS</h2><p>Tinggal klik tombol unduh, file langsung tersimpan di perangkatmu.</p></div>
+<div class="chips" role="group" aria-label="Saring aplikasi">${[['all', 'Semua'], ['windows', 'Windows'], ['android', 'Android'], ['ringan', 'Ringan &lt;10MB']].map(([t, n], i) => `<button data-saring="${t}" aria-pressed="${!i}">${n}</button>`).join('')}</div></div>
+<div class="kartu${daftar.length < 3 ? ' lebar' : ''}">${daftar.map(d => `<article id="${d.url}" data-tanda="${tanda(d).join(' ')}"><div class="isi-kartu"><div class="kepala"><img src="${d.a.ikon}" alt="" width="48" height="48"><span class="label">${jenis(d).join(' / ')}</span></div><h3><a href="${d.url}/">${esc(d.a.nama)}</a></h3><p class="versi">${d.rilis ? `v${esc(d.v.version)} · ${semua(d).map(f => mb(f.size)).join(' / ')}` : 'Sedang disiapkan'}</p><p>${esc(d.a.ringkas)}</p>
+<div class="acts">${d.rilis ? semua(d).map(f => `<a class="btn muda" href="${esc(f.url)}" data-unduh="${esc(d.a.nama)}">${ikon('unduh', 18)}${d.v.lain?.length ? `Unduh ${untuk(f.file)}` : 'Unduh Sekarang'}</a>`).join('') : ''}<a class="lihat" href="${d.url}/">Lihat detail</a></div></div>${daftar.length < 3 ? `<a class="layar" href="${d.url}/" tabindex="-1" aria-hidden="true"><img${d.a.potret ? ' class="potret"' : ''} src="${d.a.gambar}" alt=""></a>` : ''}</article>`).join('')}</div>
+<p class="kosong" id="kosong" role="status" hidden>Belum ada aplikasi di kategori ini. Segera hadir.</p></section>
+<section class="janji">${[['aman', 'Teruji & Aman', 'Setiap aplikasi diuji dulu sebelum dirilis. Sidik jari filenya bisa Anda cocokkan sendiri.'], ['asli', 'File Asli Pembuatnya', 'Installer langsung dari ADS dev, tanpa tambahan program lain.'], ['unduh', 'Langsung Unduh', 'Bebas dari pop-up, iklan jebakan, atau antrean tunggu yang bikin kesal.']].map(([k, t, p]) => `<div>${ikon(k, 26)}<div><h3>${esc(t)}</h3><p>${p}</p></div></div>`).join('')}</section></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>{
+const chips = document.querySelectorAll('[data-saring]'), kartu = document.querySelectorAll('[data-tanda]'), toast = document.getElementById('toast'); let t
+const saring = s => { let n = 0; chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.saring === s)); kartu.forEach(k => { k.hidden = s !== 'all' && !k.dataset.tanda.split(' ').includes(s); n += !k.hidden }); document.getElementById('kosong').hidden = n > 0 }
+chips.forEach(c => c.onclick = () => saring(c.dataset.saring))
+document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { saring(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
+document.querySelectorAll('[data-unduh]').forEach(a => a.addEventListener('click', () => { toast.textContent = 'Memulai unduhan ' + a.dataset.unduh + '…'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => toast.hidden = true, 3500) }))
+}</script>`))
 
 // Satu halaman per aplikasi
 for (const d of daftar) {
@@ -63,17 +86,17 @@ ${rilis ? `<p class="meta">${meta(v)}</p><details class="meta"><summary>Detail f
 <img class="shot${a.potret ? ' potret' : ''}" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}"></div></div></header>
 <main><section class="band"><div class="in"><h2>${esc(a.judulFitur)}</h2><div class="feat">${a.fitur.map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
 <section class="band wash"><div class="in step two"><div><h2>Yang baru di versi ${esc(v.version)}</h2><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
-<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { kini: id, alamat: `${url}/`, gambar: a.ikon }))
+<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { alamat: `${url}/`, gambar: a.ikon }))
   if (id !== url) write(`${id}/index.html`, pindah(`../${url}/`))
   if (a.tutorial) {
-    write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial), { kini: id, alamat: `${url}/tutorial/`, gambar: a.ikon }))
+    write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial), { alamat: `${url}/tutorial/`, gambar: a.ikon }))
     if (id !== url) write(`${id}/tutorial/index.html`, pindah(`../../${url}/tutorial/`))
   }
 }
 
 write('gaya.css', read('src/gaya.css'))
 write('.nojekyll', '')
-write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk pengembangan aplikasi gratis.', '../', `<main class="band brand" style="min-height:70vh"><div class="in">
+write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk pengembangan aplikasi gratis.', '../', `<main class="band brand"><div class="in">
 <div class="hero"><div><h1>Dukung pengembangan aplikasi</h1><p>Semua aplikasi di sini gratis. Donasi bersifat sukarela, dan semua fitur tetap terbuka tanpa donasi.</p>
 <div class="acts"><a class="btn" href="${esc(situs.trakteer)}">Donasi lewat Trakteer</a></div><p class="meta">Pilihan pembayaran yang tersedia tampil di halaman Trakteer.</p></div></div></div></main>`, { alamat: 'donasi/' }))
 const surat = (subjek, isi) => `mailto:${situs.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(isi)}`

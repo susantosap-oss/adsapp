@@ -1,0 +1,27 @@
+{
+  "nama": "SongNote",
+  "alamat": "songnote",
+  "platform": "HP Android, iPhone, dan komputer lewat browser",
+  "os": ["pwa"],
+  "ringkas": "Setlist, catatan music director, dan chord dalam satu layar HP. Bisa dipakai tanpa internet setelah dipasang.",
+  "ikon": "img/songnote-ikon.png",
+  "gambar": "img/songnote.webp",
+  "potret": true,
+  "fitur": [
+    ["Angka jadi chord", "Tulis [1 . 4 5] di catatan, langsung tampil G – C D sesuai nada lagu."],
+    ["Transpose sekali tap", "Ganti nada, dan chord, progresi, serta angka bass ikut pindah."],
+    ["Siap untuk panggung", "Tampilan gelap, chord bergulir sendiri, dan layar tetap menyala."],
+    ["Latihan per bagian", "Pasang link YouTube, tandai Intro atau Chorus, lalu ulang bagian itu. Perlu internet."],
+    ["Bagikan ke tim", "Kirim setlist sebagai file, lalu pemain lain tinggal import."],
+    ["Data di HP sendiri", "Tanpa akun dan tanpa server. Buat Backup dari Menu supaya setlist tidak hilang."]
+  ],
+  "judulSpek": "Perangkat yang dibutuhkan",
+  "spek": [
+    ["HP Android", "Chrome"],
+    ["iPhone", "Safari"],
+    ["Komputer", "Chrome atau Edge"],
+    ["Internet", "Saat pertama dibuka, untuk versi baru, dan untuk video YouTube"]
+  ],
+  "trakteer": "https://trakteer.id/susanto_saputro/reward/traktir-kopi-developer-songnote-nJ67p",
+  "judulFitur": "Dibuat untuk music director dan pemusik"
+}

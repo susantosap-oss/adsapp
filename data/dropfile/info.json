@@ -1,0 +1,30 @@
+{
+  "nama": "DropFile",
+  "alamat": "dropfile",
+  "paket": "com.dropfile.app",
+  "platform": "Android 7 ke atas dan Windows 10 / 11",
+  "os": ["android", "windows"],
+  "ringkas": "Kirim file antara HP dan PC, atau dari HP ke HP, lewat WiFi. Tanpa kabel, tanpa internet, dan tanpa akun.",
+  "ikon": "img/dropfile.png",
+  "gambar": "img/dropfile-1.webp",
+  "potret": true,
+  "tutorial": "",
+  "trakteer": "https://trakteer.id/susanto_saputro/reward/dukung-dropfile-kirim-file-hp-pc-tanpa-kabel-NbK73",
+  "ketentuan": "Akses data dan kebijakan privasi",
+  "judulFitur": "Pindahkan file tanpa mencari kabel",
+  "fitur": [
+    ["HP ke PC dan sebaliknya", "Seret file di PC, atau pilih file di HP. Transfer yang terputus dilanjutkan dari posisi terakhir."],
+    ["HP ke HP", "Pilih file, lalu ketuk HP tujuan. Penerima menekan Terima dulu."],
+    ["Beberapa HP sekaligus", "Satu PC bisa terhubung ke beberapa HP. Anda memilih file dikirim ke HP mana."],
+    ["Jelajahi isi HP dari PC", "Panel PC dan panel HP berdampingan. Seret file untuk menyalin."],
+    ["PC baru memakai PIN", "PC dan HP dihubungkan dengan PIN, dan izinnya bisa dicabut kapan saja."],
+    ["File Explorer dan Notes", "Kelola file di HP, dan tulis catatan dengan jari atau stylus."]
+  ],
+  "judulSpek": "Perangkat yang dibutuhkan",
+  "spek": [
+    ["HP", "Android 7.0 ke atas. Hotspot langsung butuh Android 8.0."],
+    ["PC", "Windows 10 atau 11 dengan WiFi"],
+    ["Jaringan", "WiFi rumah yang sama, atau hotspot dari HP. Transfer belum dienkripsi, jadi hindari WiFi umum."],
+    ["Internet", "Hanya untuk mengunduh aplikasi dan mengecek update"]
+  ]
+}

@@ -17,7 +17,7 @@
     ["HP ke HP", "Pilih file, lalu ketuk HP tujuan. Penerima menekan Terima dulu."],
     ["Beberapa HP sekaligus", "Satu PC bisa terhubung ke beberapa HP. Anda memilih file dikirim ke HP mana."],
     ["Jelajahi isi HP dari PC", "Panel PC dan panel HP berdampingan. Seret file untuk menyalin."],
-    ["Chromebook lewat browser", "Buka alamat yang tampil di HP, lalu kirim dan ambil file di Chrome. Tidak ada yang dipasang di Chromebook."],
+    ["Chromebook lewat browser", "Buka alamat yang tampil di HP atau di DropFile PC, lalu kirim dan ambil file di Chrome. Tidak ada yang dipasang di Chromebook."],
     ["PC baru memakai PIN", "PC dan HP dihubungkan dengan PIN, dan izinnya bisa dicabut kapan saja."],
     ["File Explorer dan Notes", "Kelola file di HP, dan tulis catatan dengan jari atau stylus."]
   ],
@@ -25,7 +25,7 @@
   "spek": [
     ["HP", "Android 7.0 ke atas. Hotspot langsung butuh Android 8.0."],
     ["PC", "Windows 10 atau 11 dengan WiFi"],
-    ["Chromebook", "Browser Chrome, dan DropFile terpasang di HP"],
+    ["Chromebook", "Browser Chrome, dan DropFile terpasang di HP atau di PC Windows"],
     ["Jaringan", "WiFi rumah yang sama, atau hotspot dari HP. Transfer belum dienkripsi, jadi hindari WiFi umum."],
     ["Internet", "Hanya untuk mengunduh aplikasi dan mengecek update"]
   ]

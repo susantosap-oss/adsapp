@@ -1,10 +1,11 @@
 {
   "nama": "EasyChurch Suite",
+  "alamat": "easychurchsuite",
   "platform": "Windows 10 / 11, 64-bit",
   "ringkas": "Tampilkan lirik lagu, ayat Alkitab, presentasi, dan video ke layar jemaat dari satu PC. Gratis untuk gereja.",
   "ikon": "img/ecs.png",
   "gambar": "img/utama.webp",
-  "tutorial": "ecs/tutorial/",
+  "tutorial": "src/tutorial.html",
   "fitur": [
     ["Lagu", "Tempel lirik, slide jadi sendiri. Bisa import dari EasyWorship, OpenLP, dan ProPresenter."],
     ["Alkitab", "KJV sudah tersedia, dan terjemahan lain bisa di-import. Ketik Yoh 3:16, ayatnya langsung ketemu."],

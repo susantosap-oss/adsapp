@@ -2,7 +2,7 @@
   "nama": "EasyChurch Suite",
   "alamat": "easychurchsuite",
   "platform": "Windows 10 / 11, 64-bit",
-  "ringkas": "Tampilkan lirik lagu, ayat Alkitab, presentasi, dan video ke layar jemaat dari satu PC. Gratis untuk gereja.",
+  "ringkas": "Tampilkan lirik lagu, ayat Alkitab, presentasi, dan video ke layar jemaat dari satu PC.",
   "ikon": "img/ecs.png",
   "gambar": "img/utama.webp",
   "tutorial": "src/tutorial.html",
@@ -21,5 +21,6 @@
     ["Penyimpanan", "SSD, 10 GB kosong", "SSD, 30 GB kosong"],
     ["Layar operator", "1366 × 768", "1920 × 1080"]
   ],
+  "ketentuan": "Database lagu dan Alkitab TB",
   "judulFitur": "Satu aplikasi untuk seluruh ibadah"
 }

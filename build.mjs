@@ -103,6 +103,11 @@ const surat = (subjek, isi) => `mailto:${situs.email}?subject=${encodeURICompone
 write('kontak/index.html', page('Kontak adsapp', 'Hubungi adsapp untuk bantuan, database lagu, atau pertanyaan tentang Alkitab TB.', '../', `<header class="band brand"><div class="in">
 <div class="hero"><div><h1>Hubungi adsapp</h1><p>Tulis nama Anda, nama aplikasinya, dan apa yang Anda butuhkan.</p>
 <div class="acts"><a class="btn" href="${esc(surat('Pertanyaan aplikasi adsapp', 'Nama:\nAplikasi:\nPertanyaan:\n'))}">Kirim email</a></div><p class="meta">${esc(situs.email)}</p></div></div></div></header>
-<main class="band"><div class="in step two"><section id="lagu"><h2>Database lagu</h2><p>EasyChurch Suite tidak menyertakan lagu, karena lirik dilindungi hak cipta penciptanya. Anda bisa mengetik lirik, atau import dari program yang sudah dipakai gereja Anda.</p><p>Untuk pertanyaan tentang database lagu Indonesia atau Mandarin, <a href="${esc(surat('Database lagu EasyChurch Suite', 'Nama:\nGereja:\nKota:\nLagu yang dibutuhkan (Indonesia / Mandarin):\n'))}">kirim permintaan lewat email</a>.</p></section>
-<section id="alkitab"><h2>Alkitab Terjemahan Baru (TB)</h2><p>EasyChurch Suite hanya menyertakan Alkitab KJV. Hak cipta Terjemahan Baru dimiliki Lembaga Alkitab Indonesia (LAI), jadi izin pemakaiannya diminta kepada LAI.</p><p>Kunjungi <a href="https://www.alkitab.or.id">situs LAI</a>, atau <a href="${esc(surat('Alkitab TB di EasyChurch Suite', 'Nama:\nGereja:\nKota:\nSudah menghubungi LAI (ya / belum):\n'))}">tanyakan kepada kami</a> cara memasukkannya ke aplikasi.</p></section></div></main>`, { alamat: 'kontak/' }))
+<main class="band"><div class="in"><h2>Ketentuan per aplikasi</h2><p class="ket-info">Klik nama aplikasi untuk membaca ketentuannya.</p>
+<div class="ketentuan">${daftar.filter(d => d.a.ketentuan).map(d => `<details id="ketentuan-${d.url}"><summary><img src="../${d.a.ikon}" alt="" width="40" height="40"><b>${esc(d.a.nama)}</b><span>${esc(d.a.ketentuan)}</span></summary><div class="step two">${read(`data/${d.id}/ketentuan.html`).replace(/\{\{surat:([^|}]+)\|([^}]+)\}\}/g, (_, s, isi) => esc(surat(s, isi.replaceAll('/', '\n'))))}</div></details>`).join('')}</div></div>
+<script>{
+// Link langsung ke satu ketentuan (mis. kontak/#alkitab) membuka barisnya
+const buka = () => { const e = location.hash.length > 1 && document.getElementById(location.hash.slice(1)), d = e && e.closest('details'); if (d) { d.open = true; e.scrollIntoView() } }
+addEventListener('hashchange', buka); buka()
+}</script></main>`, { alamat: 'kontak/' }))
 console.log('Selesai: buka docs/index.html')

@@ -13,7 +13,7 @@ const daftar = situs.aplikasi.map(id => {
   const a = json(`data/${id}/info.json`), v = json(`data/${id}/version.json`), rilis = v.status === 'released'
   if (rilis && !(v.url.startsWith('https://') && /^[0-9a-f]{64}$/.test(v.sha256))) throw new Error(`${id}: version.json belum lengkap (url / sha256)`)
   // Alamat halaman, mis. adsapps.my.id/easychurchsuite. Jangan diubah setelah dibagikan.
-  if (!/^[a-z0-9]+$/.test(a.alamat) || ['donasi', 'kontak', 'img', 'font', ...situs.aplikasi].includes(a.alamat)) throw new Error(`${id}: alamat tidak boleh "${a.alamat}"`)
+  if (!/^[a-z0-9]+$/.test(a.alamat) || ['donasi', 'kontak', 'img', 'font', ...situs.aplikasi.filter(x => x !== id)].includes(a.alamat)) throw new Error(`${id}: alamat tidak boleh "${a.alamat}"`)
   return { id, a, v, rilis, url: a.alamat }
 })
 const nav = up => `<div class="top"><nav><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="48" height="48">${esc(situs.nama)}</a><a href="${up || './'}">Beranda</a><a class="ke-rak" href="#daftar">Daftar aplikasi</a><a href="${up}donasi/">Dukung</a><a href="${up}kontak/">Kontak</a></nav></div>`
@@ -37,13 +37,19 @@ ${body}
 ${rak(up, kini)}</div>
 </body></html>
 `
-const tombol = ({ v, rilis }) => rilis ? `<a class="btn" href="${esc(v.url)}">Unduh versi ${esc(v.version)}</a>` : `<span class="btn off">Versi ${esc(v.version)} sedang disiapkan</span>`
-const meta = v => `${Math.round(v.size / 1048576)} MB · dirilis ${tanggal(v.released)}`
+const untuk = f => f.endsWith('.apk') ? 'Android' : f.endsWith('.exe') ? 'Windows' : path.extname(f).slice(1).toUpperCase()
+// Satu file: "Unduh versi x". Beberapa file (mis. APK + program PC): satu tombol per file.
+const tombol = ({ v, rilis }) => !rilis ? `<span class="btn off">Versi ${esc(v.version)} sedang disiapkan</span>`
+  : v.lain?.length ? [v, ...v.lain].map(f => `<a class="btn" href="${esc(f.url)}">Unduh untuk ${untuk(f.file)}</a>`).join('')
+  : `<a class="btn" href="${esc(v.url)}">Unduh versi ${esc(v.version)}</a>`
+const mb = n => n < 1048576 ? `${Math.ceil(n / 1024)} KB` : `${Math.round(n / 1048576)} MB`
+const pasangApk = `<section class="band"><div class="in"><h2>Cara memasang di HP Android</h2><ol><li>Buka halaman ini di HP, lalu ketuk tombol unduh.</li><li>Buka file yang sudah diunduh. Kalau Android meminta izin, pilih <b>Setelan</b>, lalu aktifkan <b>Izinkan dari sumber ini</b>.</li><li>Ketuk <b>Instal</b>.</li></ol><p style="margin-top:14px">Untuk update, unduh versi baru dan pasang langsung. Jangan hapus aplikasi lama, supaya datanya tetap ada.</p></div></section>`
+const meta = v => `${v.lain?.length ? `Versi ${esc(v.version)} · ${[v, ...v.lain].map(f => `${untuk(f.file)} ${mb(f.size)}`).join(' · ')}` : mb(v.size)} · dirilis ${tanggal(v.released)}`
 
 // Beranda: semua aplikasi
 write('index.html', page(`Aplikasi gratis dari ${situs.nama}`, 'Unduh aplikasi gratis, versi terbaru dan tutorialnya.', '', `<header class="band brand"><div class="in"><div class="hero"><div><h1>Aplikasi gratis dari ${esc(situs.nama)}</h1><p>Pilih aplikasi, unduh, dan langsung pakai. Tutorial dan versi terbarunya ada di sini.</p></div></div></div></header>
 <main class="band"><div class="in">${daftar.map(d => `<section class="kartu" id="${d.url}"><div><div class="app"><img src="${d.a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(d.a.platform)}</span></div><h2>${esc(d.a.nama)}</h2><p>${esc(d.a.ringkas)}</p><div class="acts">${tombol(d)}<a class="btn alt" href="${d.url}/">Lihat detail</a></div>${d.rilis ? `<p class="meta">${meta(d.v)}</p>` : ''}</div>
-<a href="${d.url}/"><img class="shot" src="${d.a.gambar}" alt="Tampilan ${esc(d.a.nama)}" width="1800" height="1014"></a></section>`).join('\n')}</div></main>`))
+<a href="${d.url}/"><img class="shot${d.a.potret ? ' potret' : ''}" src="${d.a.gambar}" alt="Tampilan ${esc(d.a.nama)}"></a></section>`).join('\n')}</div></main>`))
 
 // Satu halaman per aplikasi
 for (const d of daftar) {
@@ -53,15 +59,15 @@ for (const d of daftar) {
 <div class="hero two"><div><div class="app"><img src="${up}${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
 <h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>
 <div class="acts">${tombol(d)}${a.tutorial ? `<a class="btn alt" href="tutorial/">Buka tutorial</a>` : ''}</div>
-${rilis ? `<p class="meta">${meta(v)}</p><details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:<br><span style="overflow-wrap:anywhere">${v.sha256}</span></p></details>` : ''}</div>
-<img class="shot" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}" width="1800" height="1014"></div></div></header>
+${rilis ? `<p class="meta">${meta(v)}</p><details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>` : ''}</div>
+<img class="shot${a.potret ? ' potret' : ''}" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}"></div></div></header>
 <main><section class="band"><div class="in"><h2>${esc(a.judulFitur)}</h2><div class="feat">${a.fitur.map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
 <section class="band wash"><div class="in step two"><div><h2>Yang baru di versi ${esc(v.version)}</h2><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
-<div><h2>PC yang dibutuhkan</h2><table><thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead><tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section></main>`, { kini: id, alamat: `${url}/`, gambar: a.ikon }))
-  write(`${id}/index.html`, pindah(`../${url}/`))
+<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { kini: id, alamat: `${url}/`, gambar: a.ikon }))
+  if (id !== url) write(`${id}/index.html`, pindah(`../${url}/`))
   if (a.tutorial) {
     write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial), { kini: id, alamat: `${url}/tutorial/`, gambar: a.ikon }))
-    write(`${id}/tutorial/index.html`, pindah(`../../${url}/tutorial/`))
+    if (id !== url) write(`${id}/tutorial/index.html`, pindah(`../../${url}/tutorial/`))
   }
 }
 

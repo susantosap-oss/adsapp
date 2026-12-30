@@ -1,0 +1,19 @@
+{
+  "nama": "Nama Aplikasi",
+  "alamat": "namaaplikasi",
+  "paket": "com.contoh.app",
+  "platform": "Android 7 ke atas",
+  "ringkas": "Satu atau dua kalimat: aplikasi ini untuk apa dan untuk siapa.",
+  "ikon": "img/namaaplikasi.png",
+  "gambar": "img/namaaplikasi-1.webp",
+  "potret": true,
+  "tutorial": "",
+  "judulFitur": "Manfaat utama dalam satu kalimat",
+  "fitur": [
+    ["Nama fitur", "Apa yang bisa dilakukan pengguna."]
+  ],
+  "judulSpek": "HP yang dibutuhkan",
+  "spek": [
+    ["Android", "7.0 ke atas"]
+  ]
+}

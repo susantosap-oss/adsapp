@@ -174,4 +174,16 @@ write('kontak/index.html', page('Kontak adsapp', 'Hubungi adsapp untuk bantuan, 
 const buka = () => { const e = location.hash.length > 1 && document.getElementById(location.hash.slice(1)), d = e && e.closest('details'); if (d) { d.open = true; e.scrollIntoView() } }
 addEventListener('hashchange', buka); buka()
 }</script></main>`, { alamat: 'kontak/' }))
+// Peta situs untuk Google Search Console: hanya halaman asli, tanpa halaman pengalih. Tanggal ditulis hanya kalau pasti (tanggal rilis).
+const peta = [[''], ...daftar.flatMap(d => [[`${d.url}/`, d.rilis && d.v.released], ...(d.a.tutorial ? [[`${d.url}/tutorial/`]] : [])]), ['donasi/'], ['kontak/']]
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${peta.map(([p, t]) => `<url><loc>${situs.alamat}/${p}</loc>${t ? `<lastmod>${t}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`)
+write('robots.txt', `User-agent: *
+Allow: /
+
+Sitemap: ${situs.alamat}/sitemap.xml
+`)
 console.log('Selesai: buka docs/index.html')

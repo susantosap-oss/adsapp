@@ -99,7 +99,7 @@ const d = new Date(), z = n => String(n).padStart(2, '0'), [utama, ...lain] = fi
 const baru = { app: id, status: 'released', version: versi, released: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, ...(pwa ? { jenis: 'pwa', url: pwa } : utama), ...(versionCode && { versionCode, sertifikat }), ...(lain.length && { lain }), notes: v.notes }
 fs.writeFileSync(path.join(root, 'data', id, 'version.json'), JSON.stringify(baru, null, 2) + '\n')
 await import('./build.mjs')
-run('git', ['add', `data/${id}`, 'data/situs.json', 'docs', ...(info.tutorial ? [info.tutorial] : [])])
+run('git', ['add', `data/${id}`, 'data/situs.json', 'data/unduhan.json', 'docs', ...(info.tutorial ? [info.tutorial] : [])])
 run('git', ['commit', '-m', `${info.nama} ${versi} dirilis`]); run('git', ['push', '-q'])
 process.stdout.write('Menunggu situs')
 for (let i = 0; i < 30; i++) {

@@ -1,4 +1,4 @@
-// Membuat isi folder docs/ dari data/ dan src/.  Jalankan: node build.mjs
+// Membuat isi folder docs/ dari data/ dan src/.  Jalankan: node build.mjs   (tambah --hitung untuk memperbarui data/unduhan.json)
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
@@ -8,13 +8,15 @@ const json = p => JSON.parse(read(p))
 const tulis = (p, s) => { const f = path.join(root, 'docs', p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s) }
 // Pengaman tiap halaman (CSP): browser hanya menjalankan skrip yang sidik jarinya tercatat di sini, dan gambar/font/gaya hanya dari situs ini.
 // Skrip iklan atau skrip sisipan lain ditolak. BINGKAI: halaman tidak mau tampil di dalam situs orang lain.
+// Satu-satunya alamat luar yang boleh dihubungi halaman: penghitung unduhan GitHub, dan hanya di halaman yang menampilkannya.
+const API = 'https://api.github.com/repos/susantosap-oss/adsapp/releases'
 const BINGKAI = `<script>if(self!==top){document.documentElement.hidden=true;try{top.location=self.location.href}catch(e){}}</script>`
 const write = (f, isi) => {
   if (f.endsWith('.html')) {
     isi = isi.replaceAll('\r\n', '\n').replace('<meta charset="utf-8">', m => m + BINGKAI)
     if (/<script[^>]+src=|\son[a-z]+="/i.test(isi)) throw new Error(`${f}: skrip luar atau onclick="" akan ditolak browser, tulis skripnya di dalam halaman`)
     const sidik = [...isi.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s => `'sha256-${crypto.createHash('sha256').update(s[1]).digest('base64')}'`)
-    const csp = `default-src 'none'; script-src ${[...new Set(sidik)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`
+    const csp = `default-src 'none'; script-src ${[...new Set(sidik)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'${isi.includes(API) ? `; connect-src ${API}` : ''}`
     isi = isi.replace('<meta charset="utf-8">', m => `${m}<meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="strict-origin-when-cross-origin">`)
   }
   tulis(f, isi)
@@ -32,6 +34,27 @@ const daftar = situs.aplikasi.map(id => {
   if (!/^[a-z0-9]+$/.test(a.alamat) || ['donasi', 'kontak', 'img', 'font', ...situs.aplikasi.filter(x => x !== id)].includes(a.alamat)) throw new Error(`${id}: alamat tidak boleh "${a.alamat}"`)
   return { id, a, v, rilis, pwa, url: a.alamat }
 })
+// Jumlah unduhan = semua versi dan semua file, dari penghitung GitHub Releases. Angka di data/unduhan.json tampil dulu,
+// lalu diganti angka terbaru saat halaman dibuka. Kalau GitHub tidak bisa dihubungi, angka tersimpan tetap tampil.
+const hitung = rilis => { const n = {}; for (const r of rilis) { const id = r.tag_name.split('-v')[0]; for (const f of r.assets) if (/\.(apk|exe)$/.test(f.name)) n[id] = (n[id] ?? 0) + f.download_count } return n }
+const unduhan = json('data/unduhan.json')
+if (process.argv.includes('--hitung') || process.argv.includes('--terbit')) try {
+  const r = await fetch(API + '?per_page=100', { signal: AbortSignal.timeout(15000) })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  for (const [id, n] of Object.entries(hitung(await r.json()))) unduhan[id] = Math.max(n, unduhan[id] ?? 0)
+  fs.writeFileSync(path.join(root, 'data/unduhan.json'), JSON.stringify(unduhan, null, 2) + '\n')
+} catch (e) { console.log(`! Jumlah unduhan memakai angka tersimpan (${e.message})`) }
+const kali = n => n ? `${n.toLocaleString('id-ID')} kali diunduh` : 'Belum ada unduhan'
+// Aplikasi web (PWA) tidak punya file, jadi tidak ada yang dihitung
+const terunduh = (d, kelas) => d.rilis && !d.pwa ? `<p class="${kelas} terunduh">${ikon('unduh', 16)}<span data-hitung="${d.id}" data-n="${unduhan[d.id] ?? 0}">${kali(unduhan[d.id] ?? 0)}</span></p>` : ''
+const skripHitung = `<script>{
+const hitung = ${hitung}, kali = ${kali}
+const tampil = n => document.querySelectorAll('[data-hitung]').forEach(e => { e.textContent = kali(Math.max(+e.dataset.n, n[e.dataset.hitung] || 0)) })
+// Disimpan 10 menit per tab, supaya tidak bertanya ke GitHub di setiap halaman
+let s; try { s = JSON.parse(sessionStorage.getItem('unduhan')) } catch {}
+if (s && Date.now() - s.t < 6e5) tampil(s.n)
+else fetch('${API}?per_page=100', { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : Promise.reject()).then(j => { const n = hitung(j); tampil(n); try { sessionStorage.setItem('unduhan', JSON.stringify({ t: Date.now(), n })) } catch {} }).catch(() => {})
+}</script>`
 const ikon = (d, k = 22) => `<svg width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
   kiri: '<path d="M19 12H5m6-6-6 6 6 6"/>',
   laptop: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19.5h19"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/>',
@@ -88,7 +111,7 @@ write('index.html', page('Aplikasi gratis ADS untuk PC, Laptop & Android', 'Apli
 <section class="kotak redup"><div class="baris"><i>${ikon('cepat')}</i><div><h2>Aplikasi mini &lt; 10 MB</h2><p>${isiKotak('ringan', 'tetap ngebut di perangkatmu')}</p></div><button class="bulat" data-ke="ringan" aria-label="Lihat aplikasi mini">${ikon('panah', 20)}</button></div></section></div></div>
 <section id="daftar"><div class="judul"><div><h2>Daftar Aplikasi ADS</h2><p>Tinggal klik tombol unduh, file langsung tersimpan di perangkatmu.</p></div>
 <div class="chips" role="group" aria-label="Saring aplikasi">${[['all', 'Semua'], ['windows', 'Windows'], ['android', 'Android'], ['chromeos', 'ChromeOS'], ['pwa', 'PWA'], ['ringan', 'Ringan &lt;10MB']].map(([t, n], i) => `<button data-saring="${t}" aria-pressed="${!i}">${n}</button>`).join('')}</div></div>
-<div class="kartu">${daftar.map(d => `<article id="${d.url}" data-tanda="${tanda(d).join(' ')}"><div class="isi-kartu"><div class="kepala"><img src="${d.a.ikon}" alt="" width="48" height="48"><span class="label">${jenis(d).map(k => OS[k]).join(' / ')}</span></div><h3><a href="${d.url}/">${esc(d.a.nama)}</a></h3><p class="versi">${d.rilis ? `v${esc(d.v.version)} · ${d.pwa ? 'tanpa unduhan' : semua(d).map(f => mb(f.size)).join(' / ')}` : 'Sedang disiapkan'}</p><p>${esc(d.a.ringkas)}</p>
+<div class="kartu">${daftar.map(d => `<article id="${d.url}" data-tanda="${tanda(d).join(' ')}"><div class="isi-kartu"><div class="kepala"><img src="${d.a.ikon}" alt="" width="48" height="48"><span class="label">${jenis(d).map(k => OS[k]).join(' / ')}</span></div><h3><a href="${d.url}/">${esc(d.a.nama)}</a></h3><p class="versi">${d.rilis ? `v${esc(d.v.version)} · ${d.pwa ? 'tanpa unduhan' : semua(d).map(f => mb(f.size)).join(' / ')}` : 'Sedang disiapkan'}</p>${terunduh(d, 'versi')}<p>${esc(d.a.ringkas)}</p>
 <div class="acts">${d.rilis && d.pwa ? `<a class="btn muda" href="${esc(d.v.url)}">${ikon('panah', 18)}Buka Aplikasi</a>` : d.rilis ? semua(d).map(f => `<a class="btn muda" href="${esc(f.url)}" data-unduh="${esc(d.a.nama)}">${ikon('unduh', 18)}${d.v.lain?.length ? `Unduh ${untuk(f.file)}` : 'Unduh Sekarang'}</a>`).join('') : ''}<a class="lihat" href="${d.url}/">Lihat detail</a></div></div></article>`).join('')}</div>
 <p class="kosong" id="kosong" role="status" hidden>Belum ada aplikasi di kategori ini. Segera hadir.</p>
 <p class="catatan" id="catatan-chromeos" hidden>Catatan: aplikasi untuk ChromeOS berbasis web dan dibuka di browser Chrome, tanpa install apa pun. Untuk DropFile: pasang DropFile di HP Android atau PC Windows, lalu buka alamat yang tampil di sana lewat Chrome.</p></section>
@@ -104,7 +127,7 @@ saring(history.state?.saring ?? 'all')
 chips.forEach(c => c.onclick = () => pilih(c.dataset.saring))
 document.querySelectorAll('[data-ke]').forEach(b => b.onclick = () => { pilih(b.dataset.ke); document.getElementById('daftar').scrollIntoView() })
 document.querySelectorAll('[data-unduh]').forEach(a => a.addEventListener('click', () => { toast.textContent = 'Memulai unduhan ' + a.dataset.unduh + '…'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => toast.hidden = true, 3500) }))
-}</script>`))
+}</script>${skripHitung}`))
 
 // Satu halaman per aplikasi
 for (const d of daftar) {
@@ -114,11 +137,11 @@ for (const d of daftar) {
 <div class="hero two"><div><div class="app"><img src="${up}${a.ikon}" alt="" width="64" height="64"><span>Gratis<br>${esc(a.platform)}</span></div>
 <h1>${esc(a.nama)}</h1><p>${esc(a.ringkas)}</p>${a.ringkasTambahan ? `<p>${esc(a.ringkasTambahan)}</p>` : ''}
 <div class="acts">${tombol(d)}${a.tutorial ? `<a class="btn alt" href="tutorial/">Buka tutorial</a>` : ''}</div>
-${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>`}` : ''}</div>
+${rilis ? `<p class="meta">${meta(v)}</p>${terunduh(d, 'meta')}${d.pwa ? '' : `<details class="meta"><summary>Detail file</summary><p>Sidik jari file (SHA-256), untuk memastikan unduhan asli:${[v, ...(v.lain ?? [])].map(f => `<br>${v.lain?.length ? `${untuk(f.file)}: ` : ''}<span style="overflow-wrap:anywhere">${f.sha256}</span>`).join('')}</p></details>`}` : ''}</div>
 <img class="shot${a.potret ? ' potret' : ''}" src="${up}${a.gambar}" alt="Tampilan ${esc(a.nama)}"></div></div></header>
 <main><section class="band"><div class="in"><h2>${esc(a.judulFitur)}</h2><div class="feat">${a.fitur.map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
 <section class="band wash"><div class="in step two"><div><h2>Yang baru di versi ${esc(v.version)}</h2><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
-<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${d.pwa && rilis ? pasangPwa : rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>`, { alamat: `${url}/`, gambar: a.ikon }))
+<div><h2>${esc(a.judulSpek ?? 'PC yang dibutuhkan')}</h2><table>${a.spek[0].length > 2 ? '<thead><tr><th></th><th>Minimum</th><th>Disarankan</th></tr></thead>' : ''}<tbody>${a.spek.map(r => `<tr>${r.map((c, k) => `<td>${k ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>${d.pwa && rilis ? pasangPwa : rilis && [v, ...(v.lain ?? [])].some(f => f.file.endsWith('.apk')) ? pasangApk : ''}</main>${rilis && !d.pwa ? skripHitung : ''}`, { alamat: `${url}/`, gambar: a.ikon }))
   if (id !== url) write(`${id}/index.html`, pindah(`../${url}/`))
   if (a.tutorial) {
     write(`${url}/tutorial/index.html`, page(`Tutorial ${a.nama}`, `Panduan dasar untuk operator ${a.nama}.`, '../../', read(a.tutorial).replace('<div class="in">', m => m + kembali), { alamat: `${url}/tutorial/`, gambar: a.ikon }))

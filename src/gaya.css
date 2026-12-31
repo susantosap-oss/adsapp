@@ -132,6 +132,9 @@ button.btn{font-weight:700}
 .kartu h3 a:hover{color:var(--link)}
 .kartu p{font-size:15px;color:var(--soft);margin-top:8px}
 .kartu .versi{font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}
+.terunduh{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.terunduh svg{flex:none}
+.kartu .terunduh{color:var(--brand);font-weight:600}
 .kartu .acts{margin-top:auto;padding-top:20px;align-items:center}
 .kartu .btn{flex:1 1 170px;justify-content:center;min-height:46px}
 .lihat{font-weight:600;font-size:15px;padding-block:10px}

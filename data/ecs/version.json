@@ -1,16 +1,14 @@
 {
   "app": "ecs",
   "status": "released",
-  "version": "1.0.0",
-  "released": "2026-12-30",
-  "url": "https://github.com/susantosap-oss/adsapp/releases/download/ecs-v1.0.0/EasyChurch-Suite-Setup-1.0.0.exe",
-  "file": "EasyChurch-Suite-Setup-1.0.0.exe",
-  "size": 213850069,
-  "sha256": "fdb4c8a9178111ad43b9aa3103acdf83422ea2c356da4e00345484b1112525c2",
+  "version": "1.0.1",
+  "released": "2026-12-31",
+  "file": "EasyChurch-Suite-Setup-1.0.1.exe",
+  "size": 213889799,
+  "sha256": "70afa25c3c7262d133a197e2e50cf5f0f8f7b699244152ab3da49f9d6402b3d8",
+  "url": "https://github.com/susantosap-oss/adsapp/releases/download/ecs-v1.0.1/EasyChurch-Suite-Setup-1.0.1.exe",
   "notes": [
-    "Pemberitahuan otomatis saat versi baru tersedia",
-    "Urutan Ibadah tersimpan otomatis dan muncul lagi saat aplikasi dibuka",
-    "Paket Lagu: pindahkan lagu ke PC lain lewat flashdisk",
-    "Perbaikan kontrol Slide Show PowerPoint"
+    "Menu Dukung EasyChurch Suite di Settings sekarang punya QRIS, bisa dipindai dengan GoPay, aplikasi bank, atau dompet digital lain",
+    "Tombol Trakteer langsung membuka halaman dukungan EasyChurch Suite"
   ]
 }

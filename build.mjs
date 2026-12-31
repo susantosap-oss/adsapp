@@ -41,7 +41,7 @@ const ikon = (d, k = 22) => `<svg width="${k}" height="${k}" viewBox="0 0 24 24"
 // Tombol Kembali: mundur di riwayat kalau memang datang dari halaman induknya (posisi dan saringan tetap), selain itu buka induknya
 const kembali = `<a class="kembali" href="../">${ikon('kiri', 20)}Kembali</a>
 <script>document.querySelector('.kembali').onclick = e => { if (!location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey && document.referrer.split(/[?#]/)[0] === e.currentTarget.href) { e.preventDefault(); history.back() } }</script>`
-const nav = (up, di) => `<header class="top"><nav aria-label="Navigasi"><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="40" height="40">adsapps.my.id</a><div class="menu">${[['', 'Beranda'], ['donasi/', 'Dukung'], ['kontak/', 'Kontak']].map(([p, t]) => `<a href="${up + p || './'}"${p === di ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div><a class="btn biru" href="${up || './'}#daftar">${ikon('unduh', 18)}Daftar Aplikasi</a></nav></header>
+const nav = (up, di) => `<header class="top"><nav aria-label="Navigasi"><a class="logo" href="${up || './'}"><img src="${up}img/adsapp.webp" alt="" width="40" height="40">adsapps.my.id</a><div class="menu">${[['', 'Beranda'], ['donasi/', 'Dukungan'], ['kontak/', 'Kontak']].map(([p, t]) => `<a href="${up + p || './'}"${p === di ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div><a class="btn biru" href="${up || './'}#daftar">${ikon('unduh', 18)}Daftar Aplikasi</a></nav></header>
 `
 // Alamat lama tetap hidup. <id>/version.json dibaca aplikasi yang sudah terpasang: jangan dipindah.
 const pindah = ke => `<!DOCTYPE html>
@@ -129,11 +129,15 @@ ${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><
 write('gaya.css', read('src/gaya.css'))
 write('.nojekyll', '')
 write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk aplikasi gratis dari ADS dev.', '../', `<header class="band brand"><div class="in"><div class="hero"><div><h1>Dukung pengembangan aplikasi</h1><p>Semua aplikasi di sini gratis. Donasi bersifat sukarela, dan semua fitur tetap terbuka tanpa donasi.</p></div></div></div></header>
-<main class="band"><div class="in"><h2>Pilih aplikasi yang ingin Anda dukung</h2><p class="ket-info">Tombol donasi membuka halaman Trakteer aplikasi itu. Pilihan pembayaran yang tersedia tampil di sana.</p>
+<main><section class="band"><div class="in qris"><div><h2>Dukung Pengembangan lewat QRIS</h2><p class="ket-info">Bisa dibayar dari GoPay, aplikasi bank, atau dompet digital lain yang menerima QRIS. Jumlahnya bebas.</p>
+<ol><li>Pindai kode QR ini dengan aplikasi pembayaran Anda.</li><li>Kalau halaman ini dibuka di HP yang sama, simpan gambarnya, lalu pilih gambar itu dari galeri di menu pindai QR aplikasi pembayaran.</li><li>Pastikan nama penerimanya <b>ADS DEVELOPER</b>, isi jumlahnya, lalu bayar.</li></ol>
+<a class="btn biru" href="../img/qris.png" download="qris-ads-developer.png">${ikon('unduh', 18)}Simpan gambar QRIS</a></div>
+<img src="../img/qris.png" alt="Kode QRIS atas nama ADS DEVELOPER, NMID ID1026678840749" width="996" height="1151"></div></section>
+<section class="band wash"><div class="in"><h2>Dukung per aplikasi lewat Trakteer</h2><p class="ket-info">Tombol Dukung membuka halaman Trakteer aplikasi itu. Pilihan pembayaran yang tersedia tampil di sana.</p>
 <ul class="donasi">${daftar.filter(d => d.a.trakteer).map(d => {
   if (!d.a.trakteer.startsWith('https://trakteer.id/')) throw new Error(`${d.id}: link trakteer tidak dikenal`)
-  return `<li id="${d.url}"><img src="../${d.a.ikon}" alt="" width="48" height="48"><div><b>${esc(d.a.nama)}</b><span>${jenis(d).map(k => OS[k]).join(' / ')}</span></div><a class="btn biru" href="${esc(d.a.trakteer)}" aria-label="Donasi untuk ${esc(d.a.nama)} lewat Trakteer">Donasi</a></li>`
-}).join('')}</ul></div></main>`, { alamat: 'donasi/' }))
+  return `<li id="${d.url}"><img src="../${d.a.ikon}" alt="" width="48" height="48"><div><b>${esc(d.a.nama)}</b><span>${jenis(d).map(k => OS[k]).join(' / ')}</span></div><a class="btn biru" href="${esc(d.a.trakteer)}" aria-label="Dukung ${esc(d.a.nama)} lewat Trakteer">Dukung</a></li>`
+}).join('')}</ul></div></section></main>`, { alamat: 'donasi/' }))
 const surat = (subjek, isi) => `mailto:${situs.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(isi)}`
 write('kontak/index.html', page('Kontak adsapp', 'Hubungi adsapp untuk bantuan, database lagu, atau pertanyaan tentang Alkitab TB.', '../', `<header class="band brand"><div class="in">
 <div class="hero"><div><h1>Hubungi adsapp</h1><p>Tulis nama Anda, nama aplikasinya, dan apa yang Anda butuhkan.</p>

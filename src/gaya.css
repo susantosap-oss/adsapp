@@ -143,7 +143,7 @@ button.btn{font-weight:700}
 .toast{position:fixed;bottom:24px;right:24px;z-index:50;background:#2f3034;color:#f1f0f5;padding:14px 22px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100vw - 48px)}
 @media(min-width:960px){.bento{grid-template-columns:7fr 5fr}}
 @media(max-width:640px){nav .btn{display:none}nav .logo{font-size:17px}.menu{gap:18px;font-size:15px}.toc{top:65px}}
-@media(max-width:400px){nav .logo img{width:32px}nav .logo{font-size:15px;gap:7px}.menu{gap:13px;font-size:14px}}
+@media(max-width:400px){.top nav{column-gap:8px}nav .logo img{width:28px;height:28px}nav .logo{font-size:14px;gap:6px}.menu{gap:9px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .ket-info{color:var(--soft);margin-top:8px}
 .ketentuan{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:clip}
@@ -174,3 +174,7 @@ button.btn{font-weight:700}
 .kembali+script+.hero{padding-top:clamp(12px,1.5vw,20px)}
 @media print{.kembali{display:none}}
 .catatan{margin-top:20px;font-size:14px;color:var(--soft)}
+.qris{display:grid;gap:28px;align-items:center}
+.qris .btn{margin-top:20px}
+.qris img{width:100%;max-width:380px;height:auto;margin-inline:auto;border:1px solid var(--line);border-radius:28px;background:#fff}
+@media(min-width:800px){.qris{grid-template-columns:1fr 380px;gap:48px}}

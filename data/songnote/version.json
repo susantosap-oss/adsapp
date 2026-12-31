@@ -1,14 +1,12 @@
 {
   "app": "songnote",
   "status": "released",
-  "version": "2.12.0",
-  "released": "2026-12-30",
+  "version": "2.13.0",
+  "released": "2026-12-31",
   "jenis": "pwa",
   "url": "https://md-chordnote.vercel.app/",
   "notes": [
-    "Looping untuk ngulik: buka link YouTube, tandai bagian Intro, Verse, Interlude, dan lainnya, lalu pilih Looping. Bagian itu berulang sendiri, tanpa repot geser-geser timeline",
-    "Hasil ngulik bisa ditambahkan ke bawah Catatan MD",
-    "Catatan yang panjang bisa digulir",
-    "Keyboard ngulik 1,5 oktaf, notepad, dan LED tempo di layar YouTube"
+    "Menu Dukung SongNote sekarang juga punya QRIS, bisa dibayar dari GoPay, aplikasi bank, atau dompet digital lain",
+    "Gambar QRIS bisa disimpan, untuk dibayar dari HP yang sama"
   ]
 }

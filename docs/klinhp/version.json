@@ -1,0 +1,19 @@
+{
+  "app": "klinhp",
+  "status": "released",
+  "version": "1.0.0",
+  "released": "2026-12-31",
+  "file": "KlinHP-1.0.0.apk",
+  "size": 1297182,
+  "sha256": "724a25fac4bc5503219e5882dc77677f19e36afb8a4da67d45aa66caefd59116",
+  "url": "https://github.com/susantosap-oss/adsapp/releases/download/klinhp-v1.0.0/KlinHP-1.0.0.apk",
+  "versionCode": 1,
+  "sertifikat": "dcb7004878003bc7f35aaf3aff2a0ea06524461c042d255024b6452eac918169",
+  "notes": [
+    "Rilis pertama",
+    "Bersihkan file sementara, log, dan database WhatsApp lama",
+    "Cari file duplikat, file besar, file APK, dan folder kosong",
+    "Bersihkan media WhatsApp, foto, video, dan rekaman layar lama",
+    "Semua fitur gratis, tanpa iklan"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "nama": "KlinHP",
+  "alamat": "klinhp",
+  "paket": "com.adsdev.klinhp",
+  "platform": "Android 7 ke atas",
+  "os": ["android"],
+  "ringkas": "Pembersih file untuk HP Android. Temukan file sampah, duplikat, dan file besar, lalu pilih sendiri yang dihapus.",
+  "ikon": "img/klinhp.png",
+  "gambar": "img/klinhp-1.webp",
+  "potret": true,
+  "tutorial": "",
+  "trakteer": "https://trakteer.id/susanto_saputro/reward/dukung-klinhp-pembersih-file-hp-wkZTw",
+  "ketentuan": "Akses file, privasi, dan lisensi gambar",
+  "judulFitur": "Bersihkan file sampah, memori lega",
+  "fitur": [
+    ["File sampah", "Hapus file sementara, log, dan cadangan database WhatsApp yang lama. Cadangan terbaru disisakan."],
+    ["Media WhatsApp", "Pilih video, foto, dokumen, dan audio lama, dari WhatsApp maupun WhatsApp Business."],
+    ["File duplikat", "Cari file yang isinya sama persis, lalu sisakan satu."],
+    ["File besar dan unduhan lama", "Lihat file di atas 100 MB dan isi folder Download yang lebih dari 90 hari."],
+    ["Foto, video, dan rekaman layar", "Bersihkan isi kamera, screenshot, dan rekaman layar yang sudah lama."],
+    ["APK dan folder kosong", "Hapus sisa file installer dan folder yang tidak berisi apa-apa."]
+  ],
+  "judulSpek": "HP yang dibutuhkan",
+  "spek": [
+    ["Android", "7.0 ke atas"],
+    ["Izin", "Akses semua file, supaya aplikasi bisa mencari dan menghapus file yang Anda pilih"],
+    ["Internet", "Hanya untuk mengunduh aplikasi, mengecek update, dan membuka Trakteer"],
+    ["Batasan", "Android tidak mengizinkan KlinHP menghapus cache aplikasi lain"]
+  ]
+}

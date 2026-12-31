@@ -174,7 +174,13 @@ button.btn{font-weight:700}
 .kembali+script+.hero{padding-top:clamp(12px,1.5vw,20px)}
 @media print{.kembali{display:none}}
 .catatan{margin-top:20px;font-size:14px;color:var(--soft)}
-.qris{display:grid;gap:28px;align-items:center}
+.cara{display:grid;gap:20px;align-items:center;margin-top:20px;padding:24px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cara h3{margin:0;font-size:22px}
+.cara .btn{justify-self:start}
+.qris{gap:28px}
 .qris .btn{margin-top:20px}
-.qris img{width:100%;max-width:380px;height:auto;margin-inline:auto;border:1px solid var(--line);border-radius:28px;background:#fff}
-@media(min-width:800px){.qris{grid-template-columns:1fr 380px;gap:48px}}
+.qris img{width:100%;max-width:340px;height:auto;margin-inline:auto;border:1px solid var(--line);border-radius:26px}
+.donasi .pilihan{display:flex;gap:10px}
+.donasi .pilihan .btn{min-height:44px;padding:8px 18px;justify-content:center}
+@media(min-width:800px){.cara{grid-template-columns:1fr auto;padding:28px 32px}.qris{grid-template-columns:1fr 340px;gap:48px}}
+@media(max-width:560px){.cara{padding:20px 16px}.donasi .pilihan{grid-column:1/-1}.donasi .pilihan .btn{flex:1}}

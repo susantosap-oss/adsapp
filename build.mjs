@@ -129,14 +129,16 @@ ${rilis ? `<p class="meta">${meta(v)}</p>${d.pwa ? '' : `<details class="meta"><
 write('gaya.css', read('src/gaya.css'))
 write('.nojekyll', '')
 write('donasi/index.html', page('Dukung pengembangan aplikasi', 'Donasi sukarela untuk aplikasi gratis dari ADS dev.', '../', `<header class="band brand"><div class="in"><div class="hero"><div><h1>Dukung pengembangan aplikasi</h1><p>Semua aplikasi di sini gratis. Donasi bersifat sukarela, dan semua fitur tetap terbuka tanpa donasi.</p></div></div></div></header>
-<main><section class="band"><div class="in qris"><div><h2>Dukung Pengembangan lewat QRIS</h2><p class="ket-info">Bisa dibayar dari GoPay, aplikasi bank, atau dompet digital lain yang menerima QRIS. Jumlahnya bebas.</p>
+<main><section class="band"><div class="in"><h2>Dukung Pengembangan</h2><p class="ket-info">Untuk semua aplikasi. Pilih salah satu cara.</p>
+<div class="cara"><div><h3>Trakteer</h3><p class="ket-info">Pilihan pembayaran yang tersedia tampil di halaman Trakteer.</p></div><a class="btn biru" href="${esc(situs.trakteer)}">Dukung lewat Trakteer</a></div>
+<div class="cara qris" id="qris"><div><h3>QRIS</h3><p class="ket-info">Bisa dibayar dari GoPay, aplikasi bank, atau dompet digital lain yang menerima QRIS. Jumlahnya bebas.</p>
 <ol><li>Pindai kode QR ini dengan aplikasi pembayaran Anda.</li><li>Kalau halaman ini dibuka di HP yang sama, simpan gambarnya, lalu pilih gambar itu dari galeri di menu pindai QR aplikasi pembayaran.</li><li>Pastikan nama penerimanya <b>ADS DEVELOPER</b>, isi jumlahnya, lalu bayar.</li></ol>
 <a class="btn biru" href="../img/qris.png" download="qris-ads-developer.png">${ikon('unduh', 18)}Simpan gambar QRIS</a></div>
-<img src="../img/qris.png" alt="Kode QRIS atas nama ADS DEVELOPER, NMID ID1026678840749" width="996" height="1151"></div></section>
-<section class="band wash"><div class="in"><h2>Dukung per aplikasi lewat Trakteer</h2><p class="ket-info">Tombol Dukung membuka halaman Trakteer aplikasi itu. Pilihan pembayaran yang tersedia tampil di sana.</p>
+<img src="../img/qris.png" alt="Kode QRIS atas nama ADS DEVELOPER, NMID ID1026678840749" width="996" height="1151"></div></div></section>
+<section class="band wash"><div class="in"><h2>Dukung Pengembangan per Aplikasi</h2><p class="ket-info">Trakteer membuka halaman khusus aplikasi itu. QRIS memakai kode QR di atas, sama untuk semua aplikasi.</p>
 <ul class="donasi">${daftar.filter(d => d.a.trakteer).map(d => {
   if (!d.a.trakteer.startsWith('https://trakteer.id/')) throw new Error(`${d.id}: link trakteer tidak dikenal`)
-  return `<li id="${d.url}"><img src="../${d.a.ikon}" alt="" width="48" height="48"><div><b>${esc(d.a.nama)}</b><span>${jenis(d).map(k => OS[k]).join(' / ')}</span></div><a class="btn biru" href="${esc(d.a.trakteer)}" aria-label="Dukung ${esc(d.a.nama)} lewat Trakteer">Dukung</a></li>`
+  return `<li id="${d.url}"><img src="../${d.a.ikon}" alt="" width="48" height="48"><div><b>${esc(d.a.nama)}</b><span>${jenis(d).map(k => OS[k]).join(' / ')}</span></div><div class="pilihan"><a class="btn biru" href="${esc(d.a.trakteer)}" aria-label="Dukung ${esc(d.a.nama)} lewat Trakteer">Trakteer</a><a class="btn muda" href="#qris" aria-label="Dukung ${esc(d.a.nama)} lewat QRIS">QRIS</a></div></li>`
 }).join('')}</ul></div></section></main>`, { alamat: 'donasi/' }))
 const surat = (subjek, isi) => `mailto:${situs.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(isi)}`
 write('kontak/index.html', page('Kontak adsapp', 'Hubungi adsapp untuk bantuan, database lagu, atau pertanyaan tentang Alkitab TB.', '../', `<header class="band brand"><div class="in">

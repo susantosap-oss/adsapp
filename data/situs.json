@@ -2,5 +2,6 @@
   "nama": "adsapp",
   "alamat": "https://adsapps.my.id",
   "email": "ads.dev26@gmail.com",
+  "trakteer": "https://trakteer.id/susanto_saputro/tip",
   "aplikasi": ["ecs", "songnote", "dropfile"]
 }
